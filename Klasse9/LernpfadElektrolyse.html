@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernpfad Elektrolyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: Lernpfad für Klasse 9, klar und ermutigend
+   IDEA ein Stromkreis aus dem Schülerlabor: Kupferkabel verbinden die Stationen wie Klemmen eines Netzgeräts
+   PICTURE große, laufende Elektrolysezelle (Zinkiodid) mit wandernden Ionen und fließenden Elektronen
+   COLOUR hell und freundlich wie das Lernjournal: jede Station hat ihre Farbe mit Pastellfläche, Minuspol blau, Pluspol rot
+   TYPE Inter wie im Lernjournal, freundlich und rund
+   LAYOUT Kopf: Titel + Zelle nebeneinander, darunter der Stromkreis als Stationskarte; Phone: gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171b);--ink:light-dark(#1e2a36,#e9ecef);--quiet:light-dark(#5f6b78,#a3adb8);
+--hb:light-dark(#e3f5f2,#16201f);--hink:light-dark(#1e2a36,#e9ecef);--hq:light-dark(#3c4a58,#b8c2cc);--card:light-dark(#ffffff,#202a2c);
+--panel:light-dark(#f5f7f9,#1d2228);--line:light-dark(#dde3ea,#333b44);
+--cu:light-dark(#1f9e8f,#5fd3c3);--cusoft:light-dark(#e3f5f2,#16302d);
+--neg:light-dark(#2160c9,#6ea2ff);--negsoft:light-dark(#e3ecfb,#1a2740);
+--pos:light-dark(#c9341f,#ff7a63);--possoft:light-dark(#fbe5e1,#3d1d18);
+--ok:light-dark(#2d8a4e,#5fd08a);--warn:light-dark(#fff4d6,#3a3016);--warnline:light-dark(#d79b13,#e6b84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:Inter,Arial,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 10px;hyphens:auto;overflow-wrap:break-word}
+h3{font-size:21px;color:var(--cu);margin:26px 0 8px}
+p{margin:6px 0}
+a{color:var(--cu)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* Kopf */
+.hero{background:var(--hb);color:var(--hink);padding-bottom:28px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:light-dark(#cdeee8,#1c2c2a)}
+.hero>*{position:relative}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px);margin:0 0 12px;color:var(--hink)}
+.hero p{color:var(--hq);max-width:34em}
+.hero .lead{font-size:19px}
+.poles{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{border-radius:99px;padding:5px 14px;font-weight:600;font-size:15px;border:1.5px solid}
+.cellfig{position:relative;aspect-ratio:560/420}
+.cellfig svg{position:absolute;inset:0;width:100%;height:100%}
+.cellcap{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px;margin-top:6px}
+.cellcap div{border-radius:14px;padding:8px 14px;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.cellcap b{display:block;font-family:Inter,Arial,sans-serif;font-size:19px}
+/* Stromkreis-Karte */
+.circuit{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:30px;padding-top:6px}
+.circuit::before{content:"";position:absolute;left:6%;right:6%;top:39px;height:5px;border-radius:3px;background:#e3965c}
+.node{position:relative;text-align:center;color:var(--hink);text-decoration:none;display:block;padding:0 4px}
+.sock{width:70px;height:70px;margin:0 auto 8px;border-radius:50%;background:#fff;border:4px solid var(--sc,#1f9e8f);display:grid;place-items:center;position:relative;transition:transform .2s}
+.node:hover .sock,.node:focus-visible .sock{transform:scale(1.07)}
+.node:focus-visible{outline:2px solid var(--hink);outline-offset:4px;border-radius:12px}
+.sock svg{width:34px;height:34px;color:var(--sc,#1f9e8f)}
+.node.done .sock{background:var(--sc)}.node.done .sock svg{color:#fff}
+.node .nm{font-family:Inter,Arial,sans-serif;font-weight:700;font-size:17px;line-height:1.1;display:block}
+.node .st{font-size:13px;color:var(--hq)}
+.track2{margin-top:18px;display:flex;align-items:center;gap:12px;color:var(--hq);font-size:15px;flex-wrap:wrap}
+.track2 a{color:light-dark(#157a6e,#5fd3c3);font-weight:700}
+.meter{flex:1 1 200px;height:12px;border-radius:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;min-width:160px}
+.meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1f9e8f,#3a7bd5,#d2782f,#c2553a,#2f9e5b,#d04f7f);width:0;transition:width .4s}
+/* Navigation */
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:thin}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:99px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav.top a:hover{background:var(--panel)}
+nav.top svg{width:18px;height:18px;color:var(--cu)}
+/* Stationen */
+.station{border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:14px}
+.badge{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--cusoft);border:4px solid var(--cu)}
+.badge svg{width:40px;height:40px;color:var(--cu)}
+.kicker{font-weight:700;color:var(--cu);font-size:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(18px,3vw,40px);align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:16px 18px}
+.panel h4{margin:0 0 6px;font-size:18px}
+.goals li{margin:3px 0}
+ul,ol{padding-left:1.3em;margin:6px 0}
+.req{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.req div{border:2px solid var(--cusoft);background:var(--bg);border-radius:16px;padding:10px 12px;font-size:15.5px}
+.req b{display:block;font-family:Inter,Arial,sans-serif;font-size:16.5px;font-weight:800;color:var(--cu);hyphens:auto;overflow-wrap:anywhere}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--cu);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.eq{font-family:Inter,Arial,sans-serif;font-weight:700;white-space:nowrap}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+.eqbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;border-radius:12px;padding:12px 14px;border:2px solid var(--line);margin:10px 0;font-size:16px;overflow-x:auto}
+.eqbox .sum{border-top:2px solid var(--ink);padding-top:4px}
+.merk{background:var(--cusoft);border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:600}
+.merk::before{content:"Merke: ";color:var(--cu)}
+/* Experimente */
+.exp{border:2px solid var(--cu);border-radius:16px;margin:16px 0;overflow:hidden}
+.exp summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--cusoft);min-height:56px}
+.exp summary::-webkit-details-marker{display:none}
+.exp summary svg{width:30px;height:30px;color:var(--cu);flex:none}
+.exp summary .t{font-family:Inter,Arial,sans-serif;font-size:23px;line-height:1.1}
+.exp summary .d{font-size:14px;color:var(--quiet);display:block;font-family:Inter,Arial,sans-serif}
+.exp summary::after{content:"+";margin-left:auto;font-size:28px;color:var(--cu);font-weight:700}
+.exp[open] summary::after{content:"–"}
+.expbody{padding:6px 18px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
+.safe{background:var(--warn);border-left:5px solid var(--warnline);border-radius:8px;padding:8px 12px;font-size:15.5px;margin-top:10px}
+.obs{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:8px}
+/* Aufgaben */
+.tasks{list-style:none;padding:0;margin:8px 0}
+.tasks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lv{width:20px;height:20px;margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--quiet);margin:4px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend svg{width:16px;height:16px}
+/* Quiz */
+.quiz{border-radius:14px;border:2px solid var(--line);padding:14px 16px;margin-top:14px}
+.q{margin:12px 0}
+.q p{font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--cu)}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--pos);background:var(--possoft)}
+.fb{font-size:15.5px;margin-top:6px;min-height:1em}
+/* Checkliste */
+.checks{margin-top:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--cu);margin-top:2px;flex:none}
+/* Fachsprache */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tab{font:inherit;font-weight:600;border:2px solid var(--cu);background:var(--bg);color:var(--cu);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--cu);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{perspective:900px;height:210px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.card{display:block;width:100%}
+.ci{display:block;position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .ci{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;overflow:auto}
+.front{background:var(--panel);border:2px solid var(--line)}
+.front .w{font-family:Inter,Arial,sans-serif;font-size:27px;line-height:1.05;margin-top:auto;hyphens:auto;overflow-wrap:anywhere}
+.front .g{font-size:14px;color:var(--quiet)}
+.front .tag{font-size:13px;font-weight:700;color:var(--cu)}
+.back{background:var(--cusoft);transform:rotateY(180deg);font-size:15px}
+.back .ex{font-style:italic;margin-top:6px}
+.back .warn{margin-top:auto;font-size:14px;color:var(--pos);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.filters button.on{border-color:var(--cu);color:var(--cu);font-weight:700}
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.mbtn{font:inherit;font-size:15.5px;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;min-height:44px;cursor:pointer}
+.mbtn.sel{border-color:var(--cu);background:var(--cusoft)}
+.mbtn.done{border-color:var(--ok);opacity:.55;cursor:default}
+.mbtn.no{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cloze p{margin:10px 0;line-height:2.2}
+select{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink);min-height:40px}
+select.ok{border-color:var(--ok)}select.bad{border-color:var(--pos)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--cu);color:#fff;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--cu);border:2px solid var(--cu)}
+.redemittel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.redemittel div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.redemittel b{font-family:Inter,Arial,sans-serif;font-size:21px;color:var(--cu);display:block}
+.redemittel li{margin:4px 0}
+/* Video */
+.vidhero{background:#1b1f24;color:#eef1f4}
+.vidhero h2{color:#fff}
+.vidhero p{color:#c9d1d9}
+.formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.formats div{background:#242a31;border-radius:12px;padding:12px 14px;font-size:15px;color:#d7dde3}
+.formats b{display:block;font-family:Inter,Arial,sans-serif;font-size:21px;color:#f3d2b9}
+.reelgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.reel{list-style:none;margin:0;padding:14px;border-radius:30px;border:6px solid #3a424c;background:#0f1215;display:flex;flex-direction:column;gap:8px;max-width:380px;justify-self:center;width:100%}
+.reel li{background:#242a31;border-radius:12px;padding:8px 12px;font-size:15px;color:#d7dde3}
+.reel b{display:block;font-family:Inter,Arial,sans-serif;font-size:20px;color:#fff}
+.reel .sec{float:right;font-weight:700;color:#f3d2b9;font-size:14px}
+.reel li:first-child{background:#c8733a;color:#fff}.reel li:first-child .sec{color:#fff}
+.bew td.num,.bew th.num{text-align:right;white-space:nowrap;width:1%}
+.bew tbody tr.grp td{background:var(--cusoft);font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:700}
+.bew input{width:3.4em;text-align:right;padding:6px}
+.bew tfoot td{border-top:2px solid var(--ink);font-size:17px}
+.alt{border-top:1px solid var(--line);background:var(--panel)}
+.carousel{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.carousel li{aspect-ratio:1;border-radius:12px;background:var(--bg);border:2px solid var(--line);padding:8px;font-size:14px;line-height:1.25;display:flex;flex-direction:column}
+.carousel li:first-child{background:var(--cu);color:#fff;border-color:var(--cu)}
+.carousel b{font-family:Inter,Arial,sans-serif;font-size:24px;color:var(--cu)}
+.carousel li:first-child b{color:#fff}
+.must{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.scene{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.scene b{font-family:Inter,Arial,sans-serif;font-size:20px}
+.scene label{font-size:13.5px;color:var(--quiet);font-weight:600}
+textarea,input[type=text]{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:700}
+.teacher summary{cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:28px;min-height:44px}
+footer{color:var(--quiet);font-size:14px}
+.note{font-size:14px;color:var(--quiet)}
+@media(max-width:980px){.sb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.reelgrid,.herogrid,.grid2,.expbody,.must{grid-template-columns:minmax(0,1fr)}.req{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.circuit{grid-template-columns:minmax(0,1fr);gap:4px}.circuit::before{left:37px;right:auto;top:20px;bottom:20px;width:5px;height:auto}
+.node{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;text-align:left;gap:10px}.sock{margin:0;width:62px;height:62px}
+.match{grid-template-columns:minmax(0,1fr)}.carousel{grid-template-columns:repeat(2,minmax(0,1fr))}.carousel li{aspect-ratio:auto;min-height:84px}.sb{grid-template-columns:minmax(0,1fr)}.cellcap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bew th,.bew td{padding:6px 5px}.bew td:nth-child(2){font-size:13.5px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--quiet);font-weight:700}}
+
+@media(min-width:861px){.herogrid{grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr)}}
+.cellfig{aspect-ratio:700/470}
+.rn{cursor:pointer;outline:none}
+.rn .nb{fill:#fff;stroke:var(--sc);stroke-width:4;transition:fill .2s}
+.rn .ico{color:var(--sc)}
+.rn:hover .nb,.rn:focus-visible .nb{fill:var(--sl)}
+.rn:focus-visible .halo{stroke:var(--sc);stroke-opacity:1}
+.rn .halo{fill:none;stroke:var(--sc);stroke-width:3;stroke-opacity:0;stroke-dasharray:6 6}
+.rn.here .halo{stroke-opacity:1;animation:spin 8s linear infinite;transform-box:fill-box;transform-origin:center}
+.rn.done .nb{fill:var(--sc);stroke:#fff}.rn.done .ico{color:#fff}
+.rn text{paint-order:stroke;stroke:var(--hb);stroke-width:6px;stroke-linejoin:round}
+.rn .t1{font-size:16.5px;font-weight:800;fill:var(--hink)}.rn .t2{font-size:13px;fill:var(--hq);font-family:Inter,Arial,sans-serif}
+@keyframes spin{to{transform:rotate(360deg)}}
+.circuit{display:none}
+@media(max-width:700px){.cellfig .lbl,.rn text{display:none}.circuit{display:grid}}
+.hint{display:flex;gap:12px;align-items:flex-start;border:2px dashed var(--cu);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.hint svg{width:30px;height:30px;color:var(--cu);flex:none}
+.ia{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.ia h4{margin:0 0 2px;font-family:Inter,Arial,sans-serif;font-size:23px;display:flex;gap:8px;align-items:center}
+.ia h4::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--cu)}
+.lab{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.labfig{max-width:560px;width:100%;align-self:center}
+.labfig svg{width:100%;height:auto;display:block;background:var(--panel);border-radius:12px}
+.zl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.zl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+.zn{width:26px;height:26px;border-radius:50%;background:var(--cu);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.dz{min-height:44px;border:2px dashed var(--line);border-radius:10px;padding:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;cursor:pointer;background:var(--panel)}
+.dz:focus-visible,.bank:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.dz.over{border-color:var(--cu);background:var(--cusoft)}
+.dz.ok{border-style:solid;border-color:var(--ok)}.dz.bad{border-style:solid;border-color:var(--pos)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:12px;background:var(--panel);margin-top:12px}
+.chip{font:inherit;font-size:15.5px;font-weight:600;border:2px solid var(--cu);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px;cursor:grab;touch-action:none;user-select:none}
+.chip.sel{background:var(--cu);color:#fff}
+.chip.drag{opacity:.3}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.chip.bad{border-color:var(--pos);background:var(--possoft)}
+.dragghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:.95}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.bin{border-radius:12px;padding:8px;background:var(--panel)}
+.bin b{display:block;font-size:15.5px;margin:2px 4px 6px}
+.bin .dz{min-height:90px;align-content:flex-start;background:var(--bg)}
+.iabar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+
+.unlock{border:2px solid var(--cu);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--cusoft)}
+.unlock h4{margin:0 0 4px;font-size:18px;display:flex;gap:8px;align-items:center}
+.unlock h4 svg{width:20px;height:20px;color:var(--cu)}
+.uq{margin:10px 0}
+.uq label{display:block;font-weight:600;margin-bottom:4px}
+.uq .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.uq input{max-width:260px;flex:1 1 160px}
+.uq .st{font-size:15px;font-weight:700}
+.uq.ok input{border-color:var(--ok)}.uq.ok .st{color:var(--ok)}
+.uq.no input{border-color:var(--pos)}.uq.no .st{color:var(--pos)}
+.ustat{font-weight:700;margin-top:6px}
+.ustat.done{color:var(--ok)}
+.lockmsg{display:none;gap:14px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.lockmsg svg{width:40px;height:40px;color:var(--quiet);flex:none}
+.station.locked .grid2{display:block}
+.station.locked .grid2>div:last-child{display:none}
+.station.locked .grid2>div:first-child>*:not(.always){display:none}
+.station.locked .alwaysnote{display:block}
+.alwaysnote{display:none;margin:14px 0 0;font-weight:600}
+.station.locked .lockmsg{display:flex}
+.station.locked .badge{filter:grayscale(1);opacity:.6}
+.rn .lk{display:none;color:#9aa6b2}
+.rn.locked .ico{display:none}.rn.locked .lk{display:inline}
+.rn.locked .nb{fill:light-dark(#f1f3f5,#23282e);stroke:#b9c3cf;stroke-dasharray:5 5}
+.rn.locked .t1{fill:#8a96a3}
+.node.locked{opacity:.55}
+nav.top a.locked{color:var(--quiet)}
+
+.station{position:relative;overflow:hidden}
+.station::before{content:"";position:absolute;right:-110px;top:-120px;width:340px;height:340px;border-radius:50%;background:var(--cusoft);z-index:0}
+.station>.wrap{position:relative;z-index:1}
+.badge{background:var(--cu)!important;border:0!important;box-shadow:0 0 0 8px var(--cusoft)}
+.badge svg{color:#fff!important}
+.shead{padding-bottom:12px;border-bottom:3px dotted var(--cu)}
+.kicker{font-size:15px}
+h3{display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--cu);flex:none}
+.panel{background:var(--cusoft);border-radius:18px}
+.exp{border-radius:20px;border-width:2px}
+.exp summary{background:var(--cusoft)}
+.exp summary .t{font-weight:700;font-size:19px}
+.quiz,.ia,.unlock{border-radius:20px}
+.ia{border-color:var(--cusoft);border-width:3px}
+.ia h4{font-size:19px;font-weight:800}
+.merk{border-radius:16px;background:var(--cusoft)}
+.hint{border-radius:16px}
+.btn{border-radius:99px}
+.opt,.mbtn,.dz{border-radius:14px}
+.chip{border-width:2px}
+.stip{position:relative;z-index:1;max-width:1240px;margin:22px auto 0;color:var(--cu);font-weight:700;font-size:14px}
+.stip::before{content:"Merke dir: ";color:var(--quiet);font-weight:600}
+.lockmsg{border-radius:18px;background:var(--card)}
+.feel{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.feel span.l{font-weight:600;font-size:15px;margin-right:4px}
+.fbtn{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 12px 4px 6px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--ink)}
+.fbtn svg{width:26px;height:26px}
+.fbtn[aria-pressed=true]{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 14%,var(--bg));font-weight:700}
+#fachsprache{--cu:light-dark(#7b5ea7,#b79be6);--cusoft:light-dark(#f1ecf9,#251d33)}
+#video,#video-plan,#alternative{--cu:light-dark(#c2416f,#f08ab0);--cusoft:light-dark(#fce9f0,#341c27)}
+.vidhero{background:var(--cusoft)!important;color:var(--ink)!important}
+.vidhero h2{color:var(--ink)!important}
+.vidhero p{color:var(--ink)!important}
+.vidhero .kicker{color:var(--cu)!important}
+.vidhero .badge svg{color:#fff!important}
+.formats div{background:var(--card)!important;color:var(--ink)!important;border-radius:16px!important}
+.formats b{color:var(--cu)!important;font-weight:800}
+.reel{background:var(--card)!important;border:5px solid var(--cu)!important;border-radius:34px!important}
+.reel li{background:var(--cusoft)!important;color:var(--ink)!important}
+.reel b{color:var(--ink)!important}
+.reel .sec{color:var(--cu)!important}
+.reel li:first-child{background:var(--cu)!important;color:#fff!important}
+.reel li:first-child b,.reel li:first-child .sec{color:#fff!important}
+.alt{background:var(--cusoft)!important}
+.tab{border-radius:99px}
+@media(prefers-reduced-motion:reduce){.rn.here .halo{animation:none}.anim,.flow{animation:none!important}.ci{transition:none}}
+.flow{stroke-dasharray:3 13;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.anim.zn{animation:zn 7s linear infinite}.anim.io{animation:io 7s linear infinite}
+@keyframes zn{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateX(-120px);opacity:0}}
+@keyframes io{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateX(120px);opacity:0}}
+@media print{.hero,.vidhero{background:#fff}nav.top{display:none}.exp{break-inside:avoid}}
+/* Zinkiodid-Animation + Raffination */
+.zia{border:3px solid var(--cusoft);border-radius:18px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.ziahead h4{margin:0 0 4px}
+.ziagrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.ziafig svg,.raff svg{display:block;width:100%;height:auto;background:light-dark(#f7fbff,#1b2430);border-radius:14px;border:2px solid var(--line)}
+.ziactl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zspeed{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.zspeed input{accent-color:var(--cu);width:110px}
+.zsteps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.zstep{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--cu);background:var(--bg);color:var(--cu);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.zstep[aria-selected="true"]{background:var(--cu);color:#fff}
+.ztext{background:var(--cusoft);border-radius:12px;padding:10px 12px;min-height:96px}
+.ztext p{margin:0 0 6px}
+.zeq{font-weight:800;font-size:17px;white-space:nowrap;overflow-x:auto}
+.zcount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:12px;line-height:1.25;text-align:center}
+.zcount div{border:2px solid var(--line);border-radius:12px;padding:8px 4px}
+.zcount b{display:block;font-size:24px;color:var(--cu)}
+.raff{margin:14px 0}
+.raff figcaption{font-size:14px;color:var(--quiet);margin-top:6px}
+.ri{animation:rmove 6s linear infinite}
+.r1{animation-delay:0s}.r2{animation-delay:-1.5s}.r3{animation-delay:-3s}.r4{animation-delay:-4.5s}
+@keyframes rmove{0%{transform:translate(440px,140px);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translate(185px,170px);opacity:0}}
+.r2{offset-path:none}
+.rions .r2 circle,.rions .r4 circle{fill:#2f8fd0}
+@keyframes rmove2{0%{transform:translate(440px,240px);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translate(185px,260px);opacity:0}}
+.r2,.r4{animation-name:rmove2}
+.rs{animation:rfall 5s ease-in infinite}.s2{animation-delay:-1.7s}.s3{animation-delay:-3.4s}
+@keyframes rfall{0%{transform:translateY(-60px);opacity:0}15%{opacity:1}100%{transform:translateY(36px);opacity:0}}
+.rgrow{transform-origin:160px 330px;animation:rgrow 12s ease-in-out infinite alternate}
+@keyframes rgrow{from{transform:scaleX(.45)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.ri,.rs,.rgrow{animation:none}.r1{transform:translate(380px,150px)}.r2{transform:translate(300px,230px)}.r3{transform:translate(250px,170px)}.r4{transform:translate(210px,260px)}}
+
+/* Speichercode */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.savebox{margin-top:12px;border:3px solid light-dark(#cfe6e2,#24433f);background:var(--bg);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px}
+@media(max-width:760px){.savebox{grid-template-columns:1fr}}
+.savebox h4{margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.svcode{font:800 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:light-dark(#1f7f74,#5fd3c3);overflow-wrap:anywhere;margin:4px 0 8px}
+.savebox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.savebox input{font:700 16px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;flex:1 1 180px;min-width:0;background:var(--bg);color:var(--ink)}
+.savebox .btn{background:light-dark(#1f9e8f,#2fb5a5)}
+.savebox .btn.ghost{background:var(--bg);color:light-dark(#1f7f74,#5fd3c3);border-color:currentColor}
+.svgo{display:inline-block;margin-top:8px;font-weight:800}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-cell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M8 4v13M16 4v13"/><path d="M4 14h16" opacity=".5"/><path d="M8 4h3M13 4h3"/><path d="M12.5 1.5 11 4h2l-1.5 2.5"/></symbol>
+<symbol id="i-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 10v4M7 12h3M8.5 10.5v3M13 12h2"/></symbol>
+<symbol id="i-ingot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18h18l-2.5-5h-13z"/><path d="M7 13h10l-2-4H9z"/><path d="M9 9h6" opacity=".5"/><path d="M12 2v3M8.5 3.5l1 2M15.5 3.5l-1 2" stroke-linecap="round"/></symbol>
+<symbol id="i-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10"/><path d="M12 3v14l-1.5 4"/><circle cx="14.5" cy="9" r="1.3" fill="currentColor"/><circle cx="9.5" cy="12.5" r="1.1" fill="currentColor"/><circle cx="14" cy="15" r="1" fill="currentColor"/><path d="M5 20c1-1 2 1 3 0s2 1 3 0" opacity=".6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10v-6z"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-family="Arial" font-weight="700" fill="currentColor" stroke="none">Zn</text></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5z"/><circle cx="7" cy="10.5" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16v11H10l-5 4.5V15H4z"/><text x="12" y="12.6" text-anchor="middle" font-size="7" font-family="Arial" font-weight="700" fill="currentColor" stroke="none">Aa</text></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10" opacity=".5"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v10M21 7v10"/><path d="M9 15h6M9 11h6" opacity=".6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-l1" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-l2" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1A6 6 0 0 0 7 13Z" fill="currentColor"/></symbol>
+<symbol id="i-l3" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></symbol>
+</defs></svg>
+
+<header class="hero band" id="start">
+<div class="wrap herogrid">
+ <div>
+  <h1>Lernpfad Elektrolyse</h1>
+  <p class="lead">Mit Strom kann man Redoxreaktionen erzwingen, die freiwillig nie ablaufen würden. So gewinnt man Metalle und schützt Eisen vor Rost.</p>
+  <p>Dein Weg führt durch die Elektrolysezelle: vom Minuspol der Batterie über die Elektroden und durch die Lösung bis zum Ziel, eurem Erklär-Reel. Die Stationen öffnen sich nacheinander, sobald du zwei Freischalt-Aufgaben richtig gelöst hast.</p>
+  <p>Begleitend füllst du dein <b>Lernjournal</b> aus – nach jeder Stunde: Datum, ein Gesicht für „So geht’s mir“ und offene Fragen.</p>
+  <div class="poles"><span class="pill" style="border-color:#3a7bd5;color:light-dark(#2a63b8,#8fb6ff);background:var(--card)">Minuspol · Reduktion</span><span class="pill" style="border-color:#e0533d;color:light-dark(#c2402b,#ff9c88);background:var(--card)">Pluspol · Oxidation</span></div>
+ </div>
+ <div>
+  <div class="cellfig">
+  <svg viewBox="0 0 700 470" preserveAspectRatio="xMidYMid meet" font-family="Inter, Arial, sans-serif" role="group" aria-label="Lernpfad als Elektrolysezelle mit sechs Stationen">
+   <defs>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ecfb" stop-opacity=".9"/><stop offset="1" stop-color="#a9d2f2" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+    <radialGradient id="iod" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9a4a12" stop-opacity=".8"/><stop offset="1" stop-color="#c9741f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#3b4047"/><stop offset=".5" stop-color="#5a6069"/><stop offset="1" stop-color="#30343a"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+   </defs>
+   <!-- Batterie -->
+   <rect x="290" y="12" width="120" height="54" rx="12" fill="#5b8def"/>
+   <rect x="350" y="12" width="60" height="54" rx="12" fill="#f07a5f"/><rect x="350" y="12" width="12" height="54" fill="#f07a5f"/>
+   <text x="320" y="50" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">−</text>
+   <text x="380" y="50" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">+</text>
+      <!-- Kabel -->
+   <path d="M290 39 H120 V170" fill="none" stroke="#e3965c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M410 39 H580 V170" fill="none" stroke="#e3965c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+   <path class="flow" d="M290 39 H120 V170" fill="none" stroke="#fff4c2" stroke-width="3.5"/>
+   <path class="flow" d="M580 170 V39 H410" fill="none" stroke="#fff4c2" stroke-width="3.5"/>
+   <text x="104" y="100" text-anchor="end" font-size="19" font-weight="700" fill="#d2782f">e⁻</text>
+   <text x="596" y="100" font-size="19" font-weight="700" fill="#d2782f">e⁻</text>
+   <!-- Becherglas -->
+   <path d="M70 206 V412 Q70 440 98 440 H602 Q630 440 630 412 V206 Z" fill="url(#liq)"/>
+   <ellipse cx="610" cy="330" rx="40" ry="86" fill="url(#iod)"/>
+   <rect x="108" y="160" width="24" height="250" rx="4" fill="url(#gr)"/>
+   <rect x="568" y="160" width="24" height="250" rx="4" fill="url(#gr)"/>
+   <g stroke="#7f8b98" stroke-width="3" stroke-linecap="round" fill="none"><path d="M108 380 l-14 -6 m6 3 l-4 -10 M108 345 l-16 -3 m8 1 l-3 -9 M108 400 l-16 2 M132 372 l12 -8 M132 396 l15 2"/></g>
+   <g class="anim zn" style="animation-delay:-1s"><circle cx="390" cy="238" r="16" fill="#8fa6bd"/><text x="390" y="244" text-anchor="middle" font-size="15" font-weight="700" fill="#14202c">Zn²⁺</text></g>
+   <g class="anim zn" style="animation-delay:-4.5s"><circle cx="470" cy="282" r="16" fill="#8fa6bd"/><text x="470" y="288" text-anchor="middle" font-size="15" font-weight="700" fill="#14202c">Zn²⁺</text></g>
+   <g class="anim io" style="animation-delay:-2.2s"><circle cx="230" cy="262" r="14" fill="#b98ad6"/><text x="230" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#24122f">I⁻</text></g>
+   <g class="anim io" style="animation-delay:-5.6s"><circle cx="300" cy="226" r="14" fill="#b98ad6"/><text x="300" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#24122f">I⁻</text></g>
+   <path d="M62 198 L70 206 V412 Q70 440 98 440 H602 Q630 440 630 412 V206 L638 198" fill="url(#glass)" stroke="#8fb9de" stroke-width="3"/>
+   <text class="lbl" x="142" y="232" font-size="18" font-weight="800" fill="#2a63b8">Minuspol</text>
+   <text class="lbl" x="558" y="232" text-anchor="end" font-size="18" font-weight="800" fill="#c2402b">Pluspol</text>
+   <text class="lbl" x="84" y="462" font-size="14" font-weight="600" fill="var(--hink)">Zink</text>
+   <text class="lbl" x="350" y="462" text-anchor="middle" font-size="14" font-weight="600" fill="var(--hink)">Zinkiodid-Lösung</text>
+   <text class="lbl" x="616" y="462" text-anchor="end" font-size="14" font-weight="600" fill="#b5651d">Iod</text>
+   <!-- Lernweg -->
+   <path id="route" d="M250 39 H120 V300 Q120 340 160 340 H540 Q580 340 580 300 V39 H450" fill="none" stroke="#e0a21a" stroke-opacity=".9" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+   <g id="rnodes"></g>
+   <g id="token"><circle r="15" fill="url(#glow)"/><circle r="5" fill="#fffbe8"/>
+    <animateMotion id="tokmove" dur="18s" repeatCount="indefinite" rotate="0"><mpath href="#route"/></animateMotion></g>
+  </svg>
+  </div>
+  <div class="cellcap">
+   <div><b style="color:light-dark(#2a63b8,#8fb6ff)">Minuspol: Reduktion</b><span class="eq">Zn²⁺ + 2 e⁻ → Zn</span></div>
+   <div><b style="color:light-dark(#c2402b,#ff9c88)">Pluspol: Oxidation</b><span class="eq">2 I⁻ → I₂ + 2 e⁻</span></div>
+  </div>
+ </div>
+</div>
+<div class="wrap">
+ <nav class="circuit" id="circuit" aria-label="Stationen des Lernpfads"></nav>
+ <div class="track2"><span id="prog">0 von 0 Schritten erledigt</span><span class="meter" aria-hidden="true"><i id="meter"></i></span><span>Begleitet dich überall: <a href="#fachsprache">Fachsprachentrainer</a></span></div>
+ <div class="savebox" id="speicher"><div><h4>Dein Speichercode</h4><p class="note" style="margin:0">Er enthält deine Freischaltungen, Häkchen, Gesichter und die Station, an der du zuletzt warst.</p><div class="svcode" id="svcode" aria-live="polite">…</div><div class="row"><button class="btn ghost" type="button" id="svcopy">Code kopieren</button></div><p class="note" id="svlast" style="margin:6px 0 0"></p></div>
+ <div><h4>Weitermachen mit Code</h4><p class="note" style="margin:0">Neues Gerät oder Browser gelöscht? Gib deinen Code ein und du startest an der richtigen Stelle.</p><div class="row" style="margin-top:8px"><label class="sr" for="svin">Speichercode</label><input type="text" id="svin" placeholder="z. B. K7M2-9QXA-…" autocomplete="off" spellcheck="false"><button class="btn" type="button" id="svload">Laden</button></div><p class="note" id="svmsg" aria-live="polite" style="margin:6px 0 0"></p><a class="svgo" id="svgo" hidden></a></div></div>
+</div>
+</header>
+
+<nav class="top" aria-label="Sprungmarken"><div class="wrap" id="topnav"></div></nav>
+
+<main id="stations"></main>
+
+<section class="band station" id="fachsprache">
+<div class="wrap">
+ <div class="shead"><div class="badge"><svg><use href="#i-talk"/></svg></div><div><div class="kicker">Begleiter</div><h2>Fachsprachentrainer</h2></div></div>
+ <p>Trainiere die Fachwörter immer wieder zwischendurch. Im Reel müsst ihr sie sicher benutzen.</p>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-t="wort" id="tab-wort">Wortspeicher</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="zuord" id="tab-zuord">Zuordnen</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="satz" id="tab-satz">Sätze richtig bauen</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="rede" id="tab-rede">Redemittel fürs Reel</button>
+ </div>
+ <div class="pane" id="p-wort">
+  <div class="filters" id="filters"></div>
+  <p class="note">Tippe eine Karte an, um sie umzudrehen.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+ <div class="pane" id="p-zuord" hidden>
+  <p>Wähle links einen Begriff und rechts die passende Erklärung. <span id="mscore" class="note"></span></p>
+  <div class="match"><div class="col" id="mleft"></div><div class="col" id="mright"></div></div>
+  <p><button class="btn ghost" id="mnew">Neue Runde</button></p>
+ </div>
+ <div class="pane cloze" id="p-satz" hidden>
+  <p>Wähle jeweils das richtige Fachwort.</p>
+  <div id="clz"></div>
+  <p><button class="btn" id="clzcheck">Prüfen</button> <button class="btn ghost" id="clzreset">Zurücksetzen</button> <span id="clzres" class="fb"></span></p>
+ </div>
+ <div class="pane" id="p-rede" hidden>
+  <div class="redemittel">
+   <div><b>Einstieg</b><ul><li>In diesem Video erklären wir, wie eine Elektrolyse funktioniert.</li><li>Kennt ihr verzinkte Nägel? Sie entstehen durch eine Elektrolyse.</li></ul></div>
+   <div><b>Voraussetzungen</b><ul><li>Damit eine Elektrolyse ablaufen kann, braucht man …</li><li>Der Elektrolyt muss frei bewegliche Ionen enthalten, weil …</li><li>Die Gleichspannungsquelle sorgt dafür, dass …</li></ul></div>
+   <div><b>Ablauf</b><ul><li>Zuerst wandern die positiv geladenen Ionen zum Minuspol.</li><li>Gleichzeitig wandern die negativ geladenen Ionen zum Pluspol.</li><li>Am Minuspol nehmen die …-Ionen Elektronen auf. Sie werden reduziert.</li><li>Am Pluspol geben die …-Ionen Elektronen ab. Sie werden oxidiert.</li></ul></div>
+   <div><b>Gleichungen erklären</b><ul><li>Die Teilgleichung für den Minuspol lautet …</li><li>Insgesamt entsteht aus … durch die Elektrolyse …</li><li>Im Unterschied zur freiwilligen Reaktion muss hier Energie zugeführt werden.</li></ul></div>
+   <div><b>Schluss</b><ul><li>Zusammengefasst: Bei einer Elektrolyse wird eine Redoxreaktion durch elektrischen Strom erzwungen.</li><li>Genutzt wird das zum Beispiel beim …</li></ul></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band vidhero" id="video">
+<div class="wrap">
+ <div class="shead"><div class="badge"><svg><use href="#i-cam"/></svg></div><div><div class="kicker">Ziel des Lernpfads</div><h2>Euer Lernprodukt: ein Erklär-Reel zur Elektrolyse</h2></div></div>
+ <div class="reelgrid">
+  <div>
+   <p>Ihr dreht in eurer Gruppe (3–4 Personen) ein kurzes Lernvideo im Stil eines Insta-Reels: <b>Hochformat 9:16, 60 bis 90 Sekunden</b>. Es soll Mitschülerinnen und Mitschülern zeigen, <b>was man für eine Elektrolyse braucht</b> und <b>was dabei Schritt für Schritt passiert</b>.</p>
+   <p>Das Reel wird nur im Unterricht gezeigt und nicht veröffentlicht. Gesichter sind nicht nötig: Hände, Legetechnik oder Knete reichen.</p>
+   <div class="formats">
+    <div><b>Legetechnik</b>Ausgeschnittene Ionen, Elektroden und Pfeile von oben filmen.</div>
+    <div><b>Stop-Motion</b>Ionen aus Knete, Bild für Bild – zeigt das Wandern.</div>
+    <div><b>Whiteboard</b>Zeichnen und gleichzeitig erklären.</div>
+    <div><b>Experiment + Overlay</b>Euer Versuch gefilmt, Gleichungen als Text eingeblendet.</div>
+   </div>
+  </div>
+  <ol class="reel" aria-label="Aufbau eines Erklär-Reels">
+   <li><span class="sec">0–3 s</span><b>Hook</b>Eine Frage oder ein Hingucker: „Wie kommt Zink an diese Eisenwolle?“</li>
+   <li><span class="sec">3–10 s</span><b>Die Frage</b>Was erklärt ihr heute?</li>
+   <li><span class="sec">10–30 s</span><b>Voraussetzungen und Aufbau</b>Spannungsquelle, zwei Elektroden, Elektrolyt, Minus- und Pluspol.</li>
+   <li><span class="sec">30–65 s</span><b>Was passiert?</b>Ionen wandern, Reduktion am Minuspol, Oxidation am Pluspol, Gleichungen.</li>
+   <li><span class="sec">65–80 s</span><b>Aha und Anwendung</b>Metallgewinnung oder Korrosionsschutz.</li>
+   <li><span class="sec">80–90 s</span><b>Quizfrage zum Schluss</b>Eine Frage an die Zuschauer, Auflösung im nächsten Reel oder live.</li>
+  </ol>
+ </div>
+</div>
+</section>
+<section class="band" id="video-plan">
+<div class="wrap">
+ <h3 style="margin-top:0">Was gehört in euer Reel? Kurze Übersicht</h3>
+ <div class="must">
+  <div class="panel"><h4>Pflicht für alle</h4><div id="must"></div></div>
+  <div class="panel"><h4>Wählt ein Beispiel als Schwerpunkt</h4>
+   <ul><li><b>Zinkiodid-Elektrolyse</b> (Station 1): Zink am Minuspol, Iod am Pluspol</li><li><b>Kupfer-Raffination</b> (Station 2): Wie entsteht reines Kupfer für Kabel?</li><li><b>Verzinken</b> (Station 4): Wie schützt man Eisen vor Rost?</li><li><b>Aluminium</b> (Station 2): Warum ist Recycling so wichtig?</li></ul>
+   <h4 style="margin-top:12px">Rollen in der Gruppe</h4>
+   <p>Regie (Storyboard, Zeit) · Kamera und Schnitt · Sprecher/in · Fachcheck (Fachsprache, Gleichungen). Bei drei Personen übernimmt eine Person zwei Rollen. <b>Jede Person spricht mindestens einen Teil.</b></p>
+   <p><b>Arbeitsjournal:</b> Notiert nach jeder Stunde in zwei Sätzen, wer was gemacht hat.</p>
+  </div>
+ </div>
+ <h3>Storyboard</h3>
+ <p>Plant jede Szene, bevor ihr dreht. Eure Eingaben bleiben in diesem Browser gespeichert. Mit „Kopieren“ könnt ihr alles in ein Dokument einfügen.</p>
+ <div class="sb" id="sb"></div>
+ <p><button class="btn" id="sbcopy">Storyboard kopieren</button> <button class="btn ghost" id="sbclear">Leeren</button> <span class="fb" id="sbmsg"></span></p>
+ <h3 id="bewertung">Bewertungsbogen: darauf achten wir</h3>
+ <p>So wird euer Reel bewertet. Tragt in der letzten Spalte ein, wie viele Punkte ihr euch selbst gebt, bevor ihr abgebt.</p>
+ <div class="scroll"><table class="bew">
+  <thead><tr><th>Kriterium</th><th>Daran erkennt man es</th><th class="num">max.</th><th class="num">Selbstcheck</th></tr></thead>
+  <tbody id="raster"></tbody>
+  <tfoot><tr><td colspan="2"><b>Gruppenleistung gesamt</b></td><td class="num"><b id="rmax"></b></td><td class="num"><b id="rsum">0</b></td></tr></tfoot>
+ </table></div>
+ <div class="panel" style="margin-top:14px"><h4>Dazu kommt eure Einzelleistung (10 Punkte pro Person)</h4>
+  <ul><li><b>Beitrag zum Reel (4 Punkte):</b> eigene Rolle laut Arbeitsjournal, eigener Sprechanteil.</li><li><b>Kurzes Fachgespräch (6 Punkte):</b> Nach der Vorführung beantwortet jede Person zwei Fragen zum Reel, z. B. „Warum muss der Elektrolyt frei bewegliche Ionen enthalten?“</li></ul>
+ </div>
+</div>
+</section>
+<section class="band alt" id="alternative">
+<div class="wrap">
+ <div class="shead"><div class="badge"><svg><use href="#i-cards"/></svg></div><div><div class="kicker">Alternative zum Reel</div><h2>Insta-Karussell-Post: Elektrolyse in 8 Kacheln</h2></div></div>
+ <div class="grid2">
+  <div>
+   <p>Statt eines Videos gestaltet eure Gruppe einen Post zum Durchwischen: 8 quadratische Kacheln, die zusammen die Elektrolyse erklären. Gut geeignet, wenn Filmen nicht klappt oder jemand nicht vor die Kamera möchte. Die Gleichungen lassen sich hier besonders sauber zeigen.</p>
+   <p><b>Gestaltung:</b> am Tablet (Präsentationsprogramm, quadratisches Format) oder auf Papier (15 × 15 cm) und abfotografiert. Pro Kachel höchstens ein Gedanke und etwa 25 Wörter.</p>
+   <p><b>Präsentation:</b> Die Posts werden im Galeriegang ausgestellt oder am Beamer durchgewischt. Jede Person erklärt live zwei Kacheln (je 30 Sekunden). Danach folgt dasselbe kurze Fachgespräch wie beim Reel.</p>
+   <p><b>Bewertung:</b> wie beim Reel. Statt „Hook“ zählt die Titelkachel, statt „Ton“ die Live-Erklärung, statt „Länge“ die Regel „ein Gedanke pro Kachel“.</p>
+  </div>
+  <ol class="carousel" aria-label="Aufbau des Karussell-Posts">
+   <li><b>1</b>Titelkachel mit Hook-Frage</li><li><b>2</b>Was ist eine Elektrolyse?</li><li><b>3</b>Drei Voraussetzungen</li><li><b>4</b>Aufbau mit Minus- und Pluspol</li><li><b>5</b>Ionen wandern</li><li><b>6</b>Minuspol: Reduktion + Gleichung</li><li><b>7</b>Pluspol: Oxidation + Gleichung</li><li><b>8</b>Anwendung + Quizfrage</li>
+  </ol>
+ </div>
+</div>
+</section>
+
+<section class="band station">
+<div class="wrap">
+<details class="teacher" id="lehrkraft"><summary>Für die Lehrkraft (mit Code): Zeitplan, Material, Sicherheit</summary>
+ <div class="lkgate" id="lkgate"><p>Dieser Bereich ist für Lehrkräfte geschützt und verschlüsselt. Bitte geben Sie den Lehrkraft-Code ein.</p>
+ <div class="iabar"><label class="sr" for="lkpw">Lehrkraft-Code</label><input type="password" id="lkpw" placeholder="Lehrkraft-Code" style="max-width:220px" autocomplete="off"><button class="btn" type="button" id="lkopen">Öffnen</button></div>
+ <p class="note" id="lkgmsg" aria-live="polite"></p></div>
+ <div id="lkbody" hidden></div>
+</details>
+</div>
+</section>
+<footer class="band"><div class="wrap">Lernpfad Elektrolyse · Chemie Klasse 9 · Dein Fortschritt wird in diesem Browser gespeichert. Mit dem Speichercode machst du auf jedem Gerät weiter (Storyboard-Texte sind nicht im Code enthalten).</div></footer>
+
+<script>
+{
+const LV=n=>`<svg class="lv" style="color:var(--cu)" aria-label="${['Basis','Standard','Erweiterung'][n-1]}"><use href="#i-l${n}"/></svg>`;
+const S=[
+{id:"s0",nr:"Start",title:"Startklar?",icon:"i-start",short:"Startklar",
+ goals:["Du weißt, was du in diesem Lernpfad lernst und was du am Ende herstellst.","Du frischst dein Wissen zur Redoxreihe auf."],
+ info:`<p>In der letzten Einheit hast du gelernt: Unedle Metall-Atome geben Elektronen an Ionen edlerer Metalle ab. Diese Reaktionen laufen <b>freiwillig</b> ab. Jetzt geht es um die Frage: Kann man auch Reaktionen „gegen die Redoxreihe“ ablaufen lassen?</p>
+ <div class="merk">Setzt gleich in der ersten Stunde Versuch 1 (Rost-Detektive) an. Er braucht mindestens einen Tag. <a href="#exp-rost">Zum Rostversuch</a></div>
+ <p><b>So arbeitest du:</b> Jede Station hat Lernziele, eine Info, Experimente, Aufgaben in drei Niveaus und einen Selbstcheck. Hake ab, was du geschafft hast.</p><p><b>Freischalten:</b> Die Stationen öffnen sich nacheinander. Löse in jeder Station mindestens 2 Freischalt-Aufgaben richtig – dann geht die nächste Station auf. Die Fachsprache und das Erklär-Reel kannst du jederzeit ansehen.</p>`,
+ legend:true,
+ exp:[],
+ tasks:[[1,"Notiere drei Metalle aus der Redoxreihe – ein edles und zwei unedle."],[2,"Formuliere die Gleichung für die freiwillige Reaktion von Zink mit Kupfer-Ionen. Was wird oxidiert, was reduziert?"],[3,"Vermute: Wie könnte man erreichen, dass Kupfer-Atome Elektronen an Zink-Ionen abgeben?"]],
+ quiz:[["Welche Reaktion läuft freiwillig ab?",["Zn + Cu²⁺ → Zn²⁺ + Cu","Cu + Zn²⁺ → Cu²⁺ + Zn"],0,"Zink ist unedler als Kupfer und gibt freiwillig Elektronen an Kupfer-Ionen ab."],
+       ["Was passiert bei einer Oxidation?",["Elektronen werden aufgenommen","Elektronen werden abgegeben"],1,"Oxidation = Elektronenabgabe."]],
+ checks:["Ich habe die Startaufgaben bearbeitet.","Versuch 1 (Rost-Detektive) ist angesetzt.","Mein Lernjournal hat Namen und Startseite ausgefüllt."]},
+{id:"s1",nr:"Station 1",title:"Was ist eine Elektrolyse?",icon:"i-cell",short:"Was ist das?",
+ goals:["Du nennst die drei Voraussetzungen für eine Elektrolyse.","Du beschreibst, was an der Kathode (Minuspol) und an der Anode (Pluspol) passiert.","Du stellst Teilgleichungen für die Elektrolyse von Zinkiodid auf."],
+ info:`<div class="hint"><svg><use href="#i-rust"/></svg><span><b>Schon angesetzt?</b> Der Rostversuch aus Station 3 braucht mindestens einen Tag. Setzt ihn jetzt an, damit ihr ihn später auswerten könnt: <a href="#exp-rost">zum Rostversuch „Rost-Detektive“</a></span></div>
+ <p>Zink und Iod reagieren freiwillig und heftig zu Zinkiodid: <span class="eq">Zn + I₂ → ZnI₂</span>. Bei einer <b>Elektrolyse</b> wird diese Reaktion mit elektrischer Energie umgekehrt. Aus Zinkiodid-Lösung entstehen wieder Zink und Iod. Eine Elektrolyse ist also eine <b>erzwungene Redoxreaktion</b>.</p>
+ <div class="zia" id="zia"></div>
+ <h4 style="margin-top:12px">Drei Voraussetzungen</h4>
+ <div class="req"><div><b>Gleichspannungsquelle</b>Batterie oder Netzgerät. Sie „pumpt“ Elektronen vom Pluspol zum Minuspol.</div><div><b>Zwei Elektroden</b>Leiter, die in den Elektrolyten tauchen, z. B. Graphitstäbe.</div><div><b>Elektrolyt</b>Lösung oder Schmelze mit frei beweglichen Ionen.</div></div>
+ <h4>Fachbegriffe: Kathode und Anode</h4>
+ <div class="req"><div><b class="neg">Kathode = Minuspol</b>Hierhin wandern die positiv geladenen <b>Kationen</b>. An der Kathode findet die <b>Reduktion</b> statt.</div><div><b class="pos">Anode = Pluspol</b>Hierhin wandern die negativ geladenen <b>Anionen</b>. An der Anode findet die <b>Oxidation</b> statt.</div><div><b>Merkhilfe</b><u>K</u>ationen → <u>K</u>athode<br><u>A</u>nionen → <u>A</u>node<br><u>A</u>node und <u>O</u>xidation beginnen beide mit einem Vokal.</div></div>
+ <h4>Ablauf</h4>
+ <ol class="steps"><li>Die Spannungsquelle sorgt an der Kathode (Minuspol) für einen Elektronenüberschuss und an der Anode (Pluspol) für einen Elektronenmangel.</li><li>Die Zink-Ionen (Kationen) wandern zur <span class="neg"><b>Kathode</b></span>, die Iodid-Ionen (Anionen) zur <span class="pos"><b>Anode</b></span>.</li><li>An der Kathode nehmen Zink-Ionen Elektronen auf und werden zu Zink: <b>Reduktion</b>.</li><li>An der Anode geben Iodid-Ionen Elektronen ab und werden zu Iod: <b>Oxidation</b>.</li></ol>
+ <div class="eqbox"><span class="neg">Kathode (Reduktion):</span><span class="eq">Zn²⁺ + 2 e⁻ → Zn</span><span class="pos">Anode (Oxidation):</span><span class="eq">2 I⁻ → I₂ + 2 e⁻</span><span class="sum">Gesamt:</span><span class="sum eq">Zn²⁺ + 2 I⁻ → Zn + I₂</span></div>
+ <div class="merk">An der Kathode (Minuspol) werden Kationen reduziert, an der Anode (Pluspol) werden Anionen oxidiert.</div>`,
+ exp:[],
+ tasks:[[1,"Zeichne den Aufbau der Zinkiodid-Elektrolyse aus der Info und beschrifte: Spannungsquelle, Kathode, Anode, Elektrolyt, Wanderrichtung der Ionen."],[1,"Nenne die drei Voraussetzungen für eine Elektrolyse."],[2,"Stelle die Teilgleichungen für Kathode und Anode auf und kennzeichne Oxidation und Reduktion."],[2,"Beobachte die bewegliche Grafik: Vergleiche die Zahl der abgeschiedenen Zink-Atome mit der Zahl der Elektronen im Kabel und begründe das Verhältnis."],[3,"Vergleiche die freiwillige Reaktion Zn + I₂ mit der Elektrolyse von Zinkiodid. Was ist gleich, was ist umgekehrt?"],[3,"Gedankenexperiment: Was würde passieren, wenn man bei der Zinkiodid-Elektrolyse die Pole tauscht?"]],
+ quiz:[["Welche Ionen wandern zur Kathode?",["Positiv geladene Ionen (z. B. Zn²⁺)","Negativ geladene Ionen (z. B. I⁻)"],0,"Gegensätzliche Ladungen ziehen sich an: Kationen wandern zur Kathode (Minuspol)."],
+       ["Was passiert an der Anode?",["Reduktion","Oxidation"],1,"An der Anode (Pluspol) geben Anionen Elektronen ab – das ist eine Oxidation."],
+       ["Welche Voraussetzung fehlt bei Zuckerlösung?",["Eine Spannungsquelle","Frei bewegliche Ionen","Elektroden"],1,"Zucker besteht aus Molekülen, nicht aus Ionen."]],
+ ia:["label1","sort1"],checks:["Bewegliche Grafik Schritt für Schritt angesehen","Beschriftungsübung gelöst","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]},
+{id:"s2",nr:"Station 2 · Exkurs",title:"Metallgewinnung durch Elektrolyse",icon:"i-ingot",short:"Metallgewinnung",
+ goals:["Du erklärst, warum man viele Metalle durch Elektrolyse gewinnt.","Du beschreibst die Kupfer-Raffination und nutzt dabei die Redoxreihe."],
+ info:`<p>Fast alle Metalle kommen in der Natur nicht als Metall vor, sondern als <b>Metall-Ionen in Erzen</b>. Nur sehr edle Metalle wie Gold findet man gediegen. Um aus Metall-Ionen Metall-Atome zu machen, müssen die Ionen Elektronen aufnehmen. Bei unedlen Metallen geht das nur mit viel Energie – zum Beispiel durch Elektrolyse.</p>
+ <h4 style="margin-top:12px">Beispiel Kupfer: Raffination</h4>
+ <p>Rohkupfer aus dem Hochofen ist zu etwa 99 % rein. Für Kabel braucht man reineres Kupfer. Dazu hängt man Rohkupfer als <span class="pos"><b>Pluspol</b></span> und dünnes Reinkupfer als <span class="neg"><b>Minuspol</b></span> in Kupfersulfat-Lösung.</p>
+ <figure class="raff"><svg viewBox="0 0 640 400" role="img" aria-label="Kupfer-Raffination: Rohkupfer am Pluspol löst sich auf, Kupfer-Ionen wandern zum Reinkupfer am Minuspol, edle Metalle sinken als Anodenschlamm zu Boden">
+<defs><linearGradient id="rliq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#7fc0ea"/></linearGradient></defs>
+<rect x="260" y="14" width="120" height="48" rx="12" fill="#5b8def"/><rect x="320" y="14" width="60" height="48" rx="12" fill="#f07a5f"/><rect x="320" y="14" width="12" height="48" fill="#f07a5f"/>
+<text x="290" y="47" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">−</text><text x="350" y="47" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">+</text>
+<path d="M260 38 H160 V96 M380 38 H480 V96" fill="none" stroke="#e3965c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 120 V330 Q60 352 82 352 H558 Q580 352 580 330 V120 Z" fill="url(#rliq)"/>
+<rect x="152" y="92" width="16" height="238" rx="3" fill="#e08a5a" stroke="#b8643a" stroke-width="2"/>
+<g class="rgrow"><rect x="146" y="120" width="28" height="210" rx="5" fill="#d9773f" opacity=".55"/></g>
+<path class="ranode" d="M450 92 h60 v238 h-60 z" fill="#a46a43" stroke="#7a4b2c" stroke-width="2"/>
+<g fill="#8c5a36"><circle cx="460" cy="150" r="3"/><circle cx="495" cy="190" r="2.5"/><circle cx="470" cy="250" r="3"/><circle cx="500" cy="290" r="2.5"/></g>
+<g class="rions" font-size="10" font-weight="800" text-anchor="middle">
+<g class="ri r1"><circle r="12" fill="#3aa0d8"/><text y="4" fill="#fff">Cu²⁺</text></g>
+<g class="ri r2"><circle r="12" fill="#3aa0d8"/><text y="4" fill="#fff">Cu²⁺</text></g>
+<g class="ri r3"><circle r="12" fill="#3aa0d8"/><text y="4" fill="#fff">Cu²⁺</text></g>
+<g class="ri r4"><circle r="12" fill="#3aa0d8"/><text y="4" fill="#fff">Cu²⁺</text></g></g>
+<g class="rz" font-size="9" font-weight="800" text-anchor="middle"><circle cx="390" cy="200" r="11" fill="#9aa7b4"/><text x="390" y="203" fill="#fff">Zn²⁺</text><circle cx="330" cy="280" r="11" fill="#9aa7b4"/><text x="330" y="283" fill="#fff">Fe²⁺</text></g>
+<g class="rslime"><circle class="rs s1" cx="470" cy="300" r="5" fill="#d4af37"/><circle class="rs s2" cx="490" cy="300" r="5" fill="#c0c7cf"/><circle class="rs s3" cx="480" cy="300" r="5" fill="#d4af37"/></g>
+<ellipse cx="480" cy="342" rx="62" ry="7" fill="#7a5a2a" opacity=".75"/>
+<g font-size="8" fill="#d4af37"><circle cx="452" cy="340" r="4"/><circle cx="470" cy="343" r="4" fill="#c0c7cf"/><circle cx="492" cy="341" r="4"/><circle cx="510" cy="343" r="4" fill="#c0c7cf"/></g>
+<path d="M52 112 L60 120 V330 Q60 352 82 352 H558 Q580 352 580 330 V120 L588 112" fill="none" stroke="#8fb9de" stroke-width="3"/>
+<g font-size="14" font-weight="800"><text x="160" y="84" text-anchor="middle" fill="#2a63b8">Minuspol</text><text x="480" y="84" text-anchor="middle" fill="#c2402b">Pluspol</text></g>
+<g font-size="13" font-weight="700" fill="#1f2a37"><text x="96" y="378">Reinkupfer wächst</text><text x="420" y="378">Rohkupfer löst sich auf</text><text x="300" y="108" text-anchor="middle">Kupfersulfat-Lösung</text></g>
+<g font-size="12" font-weight="700" fill="#5a4310"><text x="520" y="330">Anoden-</text><text x="520" y="344">schlamm</text></g>
+<path d="M420 160 H210" stroke="#2a63b8" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#rarr)" opacity=".6"/>
+<defs><marker id="rarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2a63b8"/></marker></defs>
+</svg><figcaption><b>Kupfer-Raffination:</b> Am Pluspol werden Kupfer-Atome des Rohkupfers oxidiert. Die Cu²⁺-Ionen wandern zum Minuspol und werden dort als reines Kupfer abgeschieden. Unedlere Metalle (Zink, Eisen) bleiben als Ionen gelöst, edlere (Silber, Gold) sinken als Anodenschlamm zu Boden.</figcaption></figure>
+ <div class="eqbox"><span class="pos">Pluspol (Rohkupfer):</span><span class="eq">Cu → Cu²⁺ + 2 e⁻</span><span class="neg">Minuspol (Reinkupfer):</span><span class="eq">Cu²⁺ + 2 e⁻ → Cu</span></div>
+ <p>Unedlere Metalle im Rohkupfer (Eisen, Zink) gehen ebenfalls als Ionen in Lösung, scheiden sich aber nicht ab. Edlere Metalle (Silber, Gold) werden nicht oxidiert. Sie fallen als <b>Anodenschlamm</b> zu Boden, aus dem man sie später gewinnt.</p>
+ <h4>Beispiel Aluminium</h4>
+ <p>Aluminium gewinnt man durch <b>Schmelzflusselektrolyse</b>: Aluminiumoxid wird geschmolzen (in Kryolith, bei etwa 950 °C) und elektrolysiert: <span class="eq">Al³⁺ + 3 e⁻ → Al</span>. Das kostet sehr viel elektrische Energie, etwa 13 bis 15 kWh pro Kilogramm. Recycling spart den größten Teil davon.</p>`,
+ exp:[],
+ tasks:[[1,"Ordne zu: Wo löst sich Kupfer auf, wo scheidet es sich ab?"],[2,"Stelle die Teilgleichungen für die Kupfer-Raffination auf. Erkläre, warum das Rohkupfer am Pluspol immer dünner wird."],[2,"Erkläre mit der Redoxreihe, warum Silber und Gold im Anodenschlamm landen, Zink aber in der Lösung bleibt."],[3,"Recherchiere, wie viel Energie das Recycling von Aluminium im Vergleich zur Neugewinnung spart, und bewerte, was das für Getränkedosen bedeutet."]],
+ quiz:[["Warum findet man Gold gediegen, Aluminium aber nur in Erzen?",["Gold ist sehr edel, Aluminium sehr unedel","Gold ist schwerer als Aluminium"],0,"Unedle Metalle liegen in der Natur oxidiert als Ionen vor."],
+       ["Wo scheidet sich bei der Raffination reines Kupfer ab?",["Am Pluspol","Am Minuspol"],1,"Am Minuspol nehmen Cu²⁺-Ionen Elektronen auf: Reduktion."],
+       ["Was enthält der Anodenschlamm?",["Edlere Metalle wie Silber und Gold","Unedlere Metalle wie Zink und Eisen"],0,"Edlere Metalle werden am Pluspol nicht oxidiert und fallen herunter."]],
+ ia:["sort2"],checks:["Info gelesen","Übung zur Raffination gelöst","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]},
+{id:"s3",nr:"Station 3",title:"Korrosion von Eisen",icon:"i-rust",short:"Korrosion",
+ goals:["Du findest experimentell heraus, was Eisen zum Rosten braucht.","Du beschreibst das Rosten als Redoxreaktion."],
+ info:`<p><b>Korrosion</b> ist die Zerstörung eines Metalls durch eine chemische Reaktion mit seiner Umgebung. Bei Eisen nennt man das <b>Rosten</b>. Eisen rostet nur, wenn <b>Wasser und Sauerstoff</b> gleichzeitig da sind. Salz beschleunigt das Rosten stark – deshalb rosten Autos im Winter schneller.</p>
+ <div class="eqbox"><span class="pos">Oxidation:</span><span class="eq">Fe → Fe²⁺ + 2 e⁻</span><span class="neg">Reduktion:</span><span>Sauerstoff nimmt mit Wasser die Elektronen auf.</span></div>
+ <p>Aus den Eisen-Ionen entsteht in weiteren Schritten <b>Rost</b> (vereinfacht: wasserhaltiges Eisenoxid). Rost ist porös und bröckelt ab. Darum schützt er das Eisen darunter nicht, und es rostet immer weiter. Zink und Aluminium bilden dagegen eine dichte, fest haftende Oxidschicht.</p>
+ <div class="merk">Eisen rostet nur mit Wasser und Sauerstoff. Salz beschleunigt die Korrosion.</div>`,
+ exp:[{id:"exp-rost",t:"Versuch 1: Rost-Detektive (Langzeitversuch)",d:"10 min ansetzen · nach 1–2 Tagen auswerten",
+   mat:["4 Reagenzgläser im Ständer, 1 Stopfen","4 kleine Bäusche Eisenwolle (je etwa haselnussgroß), fettfrei","Trockenmittel (z. B. Kieselgel), abgekochtes und abgekühltes Wasser, etwas Speiseöl","Leitungswasser, Kochsalzlösung, Glasstab zum Hineinschieben"],
+   steps:["Glas 1: trockene Eisenwolle + Trockenmittel, mit Stopfen verschließen (trocken).","Glas 2: Eisenwolle ganz in abgekochtes Wasser drücken, Ölschicht darauf (Wasser ohne Luft).","Glas 3: Eisenwolle mit Leitungswasser anfeuchten, Wasser abgießen (Wasser + Luft).","Glas 4: Eisenwolle mit Kochsalzlösung anfeuchten, Lösung abgießen (Salzwasser + Luft).","Beschriften, stehen lassen, nach einigen Stunden und nach 1–2 Tagen vergleichen und fotografieren."],
+   safe:"Schutzbrille und Handschuhe: Eisenwolle splittert. Nach dem Versuch Hände waschen.",
+   obs:"Glas 1 und 2 bleiben grau. In Glas 3 bildet sich brauner Rost, in Glas 4 am schnellsten und am meisten. Eisenwolle rostet viel schneller als ein Nagel, weil ihre Oberfläche sehr groß ist."},
+  {t:"Versuch 1b (Zusatz): Rosten verbraucht Sauerstoff",d:"5 min ansetzen · am nächsten Tag ablesen",
+   mat:["Reagenzglas, etwas Eisenwolle","Schale mit Wasser, Folienstift"],
+   steps:["Eisenwolle anfeuchten und unten in das Reagenzglas drücken.","Reagenzglas umgedreht in die Wasserschale stellen und den Wasserstand markieren.","Am nächsten Tag den Wasserstand vergleichen."],
+   safe:"Eisenwolle splittert: Handschuhe tragen.",
+   obs:"Das Wasser steigt im Reagenzglas: Ein Teil der Luft (der Sauerstoff) wurde beim Rosten verbraucht."}],
+ tasks:[[1,"Werte Versuch 1 aus: Welche Bedingungen braucht Eisen zum Rosten? Begründe mit den vier Gläsern."],[2,"Stelle die Teilgleichung für die Oxidation von Eisen auf und benenne Elektronendonator und -akzeptor."],[2,"Erkläre, warum Autos und Brücken im Winter stärker rosten."],[3,"Erkläre, warum Rost das Eisen nicht schützt, die Oxidschicht von Aluminium aber schon."]],
+ quiz:[["In welchem Glas rostet die Eisenwolle am stärksten?",["Trocken mit Trockenmittel","Abgekochtes Wasser mit Öl","Salzwasser mit Luft"],2,"Wasser, Sauerstoff und Salz zusammen beschleunigen das Rosten."],
+       ["Was passiert mit dem Eisen beim Rosten?",["Es wird oxidiert","Es wird reduziert"],0,"Eisen-Atome geben Elektronen ab: Fe → Fe²⁺ + 2 e⁻."],
+       ["Warum rostet Eisen unter Rost weiter?",["Rost ist porös und bröckelt ab","Rost zieht Elektronen an"],0,"Die lockere Rostschicht lässt Wasser und Sauerstoff durch."]],
+ ia:["sort3"],checks:["Versuch 1 angesetzt und nach 1–2 Tagen ausgewertet","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]},
+{id:"s4",nr:"Station 4",title:"Korrosionsschutz durch Elektrolyse",icon:"i-shield",short:"Korrosionsschutz",
+ goals:["Du erklärst, wie man Eisen durch Galvanisieren mit einer Metallschicht überzieht.","Du begründest mit der Redoxreihe, warum Zink Eisen auch bei Kratzern schützt."],
+ info:`<p>Eisen kann man schützen, indem man Wasser und Sauerstoff fernhält: mit Lack, Öl, Kunststoff – oder mit einer Schicht aus einem anderen Metall. Solche Metallschichten bringt man oft durch Elektrolyse auf. Das nennt man <b>Galvanisieren</b>.</p>
+ <ol class="steps"><li>Das Werkstück (z. B. Eisenwolle oder eine Schraube) ist der <span class="neg"><b>Minuspol</b></span>.</li><li>Ein Blech aus dem Schutzmetall (z. B. Zink) ist der <span class="pos"><b>Pluspol</b></span>.</li><li>Der Elektrolyt enthält Ionen des Schutzmetalls (z. B. Zinksulfat-Lösung).</li></ol>
+ <div class="eqbox"><span class="neg">Minuspol (Werkstück):</span><span class="eq">Zn²⁺ + 2 e⁻ → Zn</span><span class="pos">Pluspol (Zinkblech):</span><span class="eq">Zn → Zn²⁺ + 2 e⁻</span></div>
+ <p><b>Warum gerade Zink?</b> Zink ist unedler als Eisen. Wird die Zinkschicht verkratzt, gibt das Zink seine Elektronen ab, nicht das Eisen. Das Zink „opfert sich“. Bei einer Schicht aus einem <b>edleren</b> Metall wie Kupfer oder Nickel ist es umgekehrt: Bei einem Kratzer rostet das Eisen sogar schneller.</p>
+ <div class="merk">Beim Galvanisieren ist das Werkstück immer der Minuspol. Zink schützt Eisen, weil es unedler ist.</div>`,
+ exp:[{t:"Versuch 2: Eisenwolle verzinken",d:"15 min + Rosttest über 1–2 Tage",
+   mat:["Becherglas (100 ml) mit Zinksulfat-Lösung","Zinkblech (Pluspol)","2 kleine Bäusche Eisenwolle, fettfrei","Krokodilklemme, die die Eisenwolle festhält (Minuspol)","Flachbatterie 4,5 V, Kabel","2 Reagenzgläser für den Rosttest, Kochsalzlösung"],
+   steps:["Klemme einen Bausch Eisenwolle in die Krokodilklemme am Minuspol, das Zinkblech an den Pluspol.","Tauche beides 5 Minuten in die Lösung, ohne dass sich Eisenwolle und Zinkblech berühren.","Eisenwolle herausnehmen, mit Wasser abspülen und mit dem unbehandelten Bausch vergleichen.","Rosttest: Beide Bäusche mit Kochsalzlösung anfeuchten und in je ein Reagenzglas geben. Nach einigen Stunden und nach 1–2 Tagen vergleichen."],
+   safe:"Schutzbrille und Handschuhe (Eisenwolle splittert). Zinksulfat-Lösung nicht berühren. Metallteile herausnehmen, Lösung in den Behälter „Schwermetallsalze“.",
+   obs:"Die Eisenwolle wird matt grau: Sie ist mit Zink überzogen. Im Rosttest rostet der unbehandelte Bausch deutlich, der verzinkte kaum."}],
+ tasks:[[1,"Beschrifte eine Skizze von Versuch 2: Werkstück, Schutzmetall, Elektrolyt, Minuspol, Pluspol."],[2,"Stelle die Teilgleichungen für das Verzinken auf."],[2,"Gedankenexperiment: Ein verzinktes und ein verkupfertes Eisenblech haben beide einen Kratzer. Welches rostet? Begründe mit der Redoxreihe."],[3,"Bewerte: Welcher Korrosionsschutz passt zu Fahrradkette, Gartenzaun und Schiffsrumpf? Begründe deine Wahl."]],
+ quiz:[["Welcher Pol ist beim Galvanisieren das Werkstück?",["Pluspol","Minuspol"],1,"Am Minuspol werden die Metall-Ionen zu Metall reduziert und überziehen das Werkstück."],
+       ["Warum schützt Zink Eisen auch bei einem Kratzer?",["Zink ist unedler und wird statt Eisen oxidiert","Zink ist edler und stößt Wasser ab"],0,"Das unedlere Zink gibt die Elektronen ab und „opfert sich“."],
+       ["Was passiert bei einem Kratzer in einer Kupferschicht?",["Eisen ist geschützt","Eisen rostet sogar schneller"],1,"Kupfer ist edler als Eisen – jetzt gibt das Eisen die Elektronen ab."]],
+ ia:["label2"],checks:["Info gelesen","Versuch 2 durchgeführt","Rosttest nach 1–2 Tagen ausgewertet","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]}
+];
+const VIDEO={id:"vid",nr:"Ziel",short:"Erklär-Reel",icon:"i-cam",href:"#video",checks:["Storyboard fertig","Video gedreht","Mit dem Bewertungsbogen geprüft"]};
+
+const SCOL={s0:["#1f9e8f","#e3f5f2"],s1:["#3a7bd5","#e7f0fc"],s2:["#d2782f","#fdf0e4"],s3:["#c2553a","#fceae5"],s4:["#2f9e5b","#e5f5ea"],vid:["#d04f7f","#fce9f0"]};
+const STY={"s0": "light-dark(#1f9e8f,#5fd3c3)", "s1": "light-dark(#3a7bd5,#7fb0ff)", "s2": "light-dark(#c26a24,#f0a467)", "s3": "light-dark(#c2553a,#f08a70)", "s4": "light-dark(#2f9e5b,#6fd394)"};
+const SOFT={"s0": "light-dark(#e3f5f2,#16302d)", "s1": "light-dark(#e7f0fc,#182838)", "s2": "light-dark(#fdf0e4,#33241a)", "s3": "light-dark(#fceae5,#35201b)", "s4": "light-dark(#e5f5ea,#17301f)"};
+const TIP={"s0": "Los geht’s – Schritt für Schritt durch die Zelle", "s1": "Elektrolyse = erzwungene Redoxreaktion", "s2": "Edle Metalle landen im Anodenschlamm", "s3": "Wasser + Sauerstoff = Rost", "s4": "Zink opfert sich für das Eisen"};
+/* Speicher */
+const KEY="lp-elektrolyse-v1";
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const UNL={
+s0:[["Welches Metall ist edler: Zink oder Kupfer?",["kupfer","cu"],"Schau in die Redoxreihe: Das edlere Metall steht weiter links."],
+    ["Oxidation bedeutet Elektronen-…?",["abgabe","abgeben","elektronenabgabe","abgegeben"],"Ox = abgeben, Red = aufnehmen."],
+    ["Welches Ion entsteht, wenn ein Zink-Atom zwei Elektronen abgibt? (Formel)",["zn2+","zink-ion","zinkion","zn++"],"Schreibe das Symbol mit Ladung, z. B. Xy2+."]],
+s1:[["An welcher Elektrode scheidet sich bei der Zinkiodid-Elektrolyse Zink ab? (Fachbegriff)",["kathode","minuspol","minus","kathode(minuspol)","minuspol(kathode)"],"Kationen wandern zur K…"],
+    ["Wie heißt der Stoff, der die frei beweglichen Ionen enthält?",["elektrolyt","elektrolyten"],"Nicht Elektrode, nicht Elektrolyse."],
+    ["Ergänze die Zahl: 2 I⁻ → I₂ + __ e⁻",["2","zwei"],"Zähle die Ladungen links."],
+    ["Welche Spannung braucht man: Gleich- oder Wechselspannung?",["gleichspannung","gleich"],"Plus- und Minuspol dürfen nicht wechseln."]],
+s2:[["An welchem Pol hängt bei der Raffination das Rohkupfer?",["pluspol","plus","anode"],"Dort wird Kupfer oxidiert und löst sich auf."],
+    ["Wie heißt der Bodensatz aus Silber und Gold?",["anodenschlamm"],"Er sammelt sich unter dem Pluspol (Anode)."],
+    ["Ergänze die Zahl: Al³⁺ + __ e⁻ → Al",["3","drei"],"Aluminium-Ionen sind dreifach positiv geladen."]],
+s3:[["Eisen rostet nur mit Wasser und …?",["sauerstoff","o2","luft"],"Denk an Glas 2 mit der Ölschicht."],
+    ["Welcher Stoff beschleunigt das Rosten stark?",["salz","kochsalz","salzwasser","natriumchlorid","nacl","kochsalzlösung"],"Denk an Glas 4."],
+    ["Ergänze die Zahl: Fe → Fe²⁺ + __ e⁻",["2","zwei"],"Eisen-Ionen sind hier zweifach positiv geladen."]],
+s4:[["Welcher Pol ist beim Galvanisieren das Werkstück?",["minuspol","minus","kathode"],"Am Werkstück werden Metall-Ionen reduziert."],
+    ["Ist Zink edler oder unedler als Eisen?",["unedler","unedel"],"Schau in die Redoxreihe."],
+    ["Ergänze die Zahl: Zn²⁺ + __ e⁻ → Zn",["2","zwei"],"Zähle die Ladung des Zink-Ions."]]};
+const ORDER=["s0","s1","s2","s3","s4","vid"];
+const NAMES={s0:"Start",s1:"Station 1",s2:"Station 2",s3:"Station 3",s4:"Station 4",vid:"das Erklär-Reel"};
+const norm=t=>t.toLowerCase().replace(/²/g,"2").replace(/³/g,"3").replace(/⁺/g,"+").replace(/⁻/g,"-").replace(/^(der|die|das|am|beim|den)\s+/,"").replace(/[\s.,!]/g,"");
+const solved=id=>(UNL[id]||[]).filter((_,i)=>store[`u-${id}-${i}`]).length;
+const isOpen=id=>{const k=ORDER.indexOf(id);if(k<=0||id==="vid"||store.unlockAll)return true;return solved(ORDER[k-1])>=2};
+const unlockHTML=s=>{const q=UNL[s.id];if(!q)return"";const nxt=NAMES[ORDER[ORDER.indexOf(s.id)+1]];
+ return `<div class="unlock" data-id="${s.id}"><h4><svg><use href="#i-lock"/></svg>Freischalt-Aufgaben</h4><p class="note">Löse mindestens 2 Aufgaben richtig, dann wird ${nxt} freigeschaltet.</p>
+ ${q.map((x,i)=>`<div class="uq${store[`u-${s.id}-${i}`]?" ok":""}" data-i="${i}"><label for="u-${s.id}-${i}">${i+1}. ${x[0]}</label><div class="row"><input type="text" id="u-${s.id}-${i}" autocomplete="off" value="${(store[`ua-${s.id}-${i}`]||"").replace(/[&<>"]/g,"")}"><span class="st" aria-live="polite">${store[`u-${s.id}-${i}`]?"✓ richtig":""}</span></div></div>`).join("")}
+ <div class="iabar"><button class="btn" type="button" data-unlock="${s.id}">Antworten prüfen</button></div><div class="ustat" aria-live="polite"></div></div>`};
+
+
+/* Stationen rendern */
+const expHTML=x=>`${x.id?`<p class="alwaysnote always">Diesen Versuch kannst du schon jetzt ansetzen, auch wenn die Station noch gesperrt ist:</p>`:""}<details class="exp${x.id?" always":""}" open${x.id?` id="${x.id}"`:""}><summary><svg><use href="#i-flask"/></svg><span class="t">${x.t}<span class="d">${x.d}</span></span></summary>
+<div class="expbody"><div><h4>Material</h4><ul>${x.mat.map(m=>`<li>${m}</li>`).join("")}</ul><div class="safe"><b>Sicherheit:</b> ${x.safe}</div></div>
+<div><h4>Durchführung</h4><ol class="steps">${x.steps.map(m=>`<li>${m}</li>`).join("")}</ol></div>
+<div class="obs"><b>Das solltest du sehen:</b> <span class="hideobs"><button class="btn ghost" type="button">Erst selbst beobachten, dann aufdecken</button><span hidden>${x.obs}</span></span></div></div></details>`;
+const quizHTML=(s)=>`<div class="quiz"><h4 style="margin:0">Selbstcheck</h4>${s.quiz.map((q,i)=>`<div class="q" data-a="${q[2]}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" aria-live="polite" data-why="${q[3]}"></div></div>`).join("")}</div>`;
+const FACE=(c,m)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.6"/><circle cx="7" cy="8" r="1.1" fill="${c}"/><circle cx="13" cy="8" r="1.1" fill="${c}"/><path d="${m}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const FEELS=[["g","#2f9e5b","M6.3 11.8 Q10 15.4 13.7 11.8","Kann ich!"],["y","#e0a21a","M6.5 13 H13.5","Fast!"],["r","#e0533d","M6.3 14.2 Q10 10.8 13.7 14.2","Brauche Hilfe"]];
+const feelHTML=id=>`<div class="feel"><span class="l">So geht’s mir:</span>${FEELS.map(f=>`<button type="button" class="fbtn" data-feel="${id}" data-v="${f[0]}" style="--fc:${f[1]}" aria-pressed="${store["feel-"+id]===f[0]}">${FACE(f[1],f[2])}${f[3]}</button>`).join("")}</div>`;
+const checksHTML=(id,list)=>`<div class="panel checks"><h4>Geschafft?</h4><p class="note">Lernjournal nicht vergessen: Datum, Gesicht und eine offene Frage eintragen.</p>${list.map((c,i)=>`<label class="chk"><input type="checkbox" id="${id}-c${i}" ${store[`${id}-c${i}`]?"checked":""}><span>${c}</span></label>`).join("")}${feelHTML(id)}</div>`;
+document.getElementById("stations").innerHTML=S.map(s=>`<section class="band station" id="${s.id}" style="--cu:${STY[s.id]};--cusoft:${SOFT[s.id]}"><div class="wrap">
+<div class="shead"><div class="badge"><svg><use href="#${s.icon}"/></svg></div><div><div class="kicker">${s.nr}</div><h2>${s.title}</h2></div></div>
+<div class="lockmsg"><svg><use href="#i-lock"/></svg><div><b>Diese Station ist noch gesperrt.</b><br>Löse in <a href="#${ORDER[Math.max(0,ORDER.indexOf(s.id)-1)]}">${NAMES[ORDER[Math.max(0,ORDER.indexOf(s.id)-1)]]}</a> mindestens 2 Freischalt-Aufgaben richtig.</div></div>
+<div class="grid2"><div>${s.info}${(s.ia||[]).map(k=>`<div class="ia" id="ia-${k}"></div>`).join("")}${s.exp.map(expHTML).join("")}</div>
+<div><div class="panel"><h4>Das lernst du hier</h4><ul class="goals">${s.goals.map(g=>`<li>${g}</li>`).join("")}</ul></div>
+<h3>Aufgaben</h3><div class="legend"><span>${LV(1)} Basis</span><span>${LV(2)} Standard</span><span>${LV(3)} Erweiterung</span></div>
+<p class="note">Wähle mindestens zwei Aufgaben, eine davon auf deinem Wunschniveau.</p>
+<ul class="tasks">${s.tasks.map(t=>`<li>${LV(t[0])}<span>${t[1]}</span></li>`).join("")}</ul>
+${unlockHTML(s)}${quizHTML(s)}${checksHTML(s.id,s.checks)}</div></div><p class="stip">${TIP[s.id]}</p></div></section>`).join("");
+
+/* Stromkreis + Navigation */
+const ALL=[...S,VIDEO];
+document.getElementById("circuit").innerHTML=ALL.map(s=>`<a class="node" href="${s.href||"#"+s.id}" data-id="${s.id}" style="--sc:${SCOL[s.id][0]}"><span class="sock"><svg><use href="#${s.icon}"/></svg></span><span><span class="nm">${s.short}</span><span class="st" id="st-${s.id}"></span></span></a>`).join("");
+document.getElementById("topnav").innerHTML=[...S.map(s=>`<a href="#${s.id}"><svg><use href="#${s.icon}"/></svg>${s.short}</a>`),`<a href="#fachsprache"><svg><use href="#i-talk"/></svg>Fachsprache</a>`,`<a href="#video"><svg><use href="#i-cam"/></svg>Erklär-Reel</a>`,`<a href="#bewertung">Bewertung</a>`,`<a href="#alternative"><svg><use href="#i-cards"/></svg>Alternative</a>`,`<a href="#lehrkraft">Lehrkraft</a>`].join("");
+
+
+/* Stationen in der Elektrolysezelle */
+const POS={s0:[250,39,"b","Start"],s1:[120,150,"r","1 · Was ist das?"],s2:[250,340,"b","2 · Metallgewinnung"],s3:[450,340,"b","3 · Korrosion"],s4:[580,150,"l","4 · Korrosionsschutz"],vid:[450,39,"b","Ziel · Erklär-Reel"]};
+document.getElementById("rnodes").innerHTML=ALL.map(s=>{const [x,y,side,lab]=POS[s.id];const href=s.href||"#"+s.id;
+ const tx=side==="r"?36:side==="l"?-36:0,ty=side==="b"?52:4,anc=side==="r"?"start":side==="l"?"end":"middle";
+ return `<a href="${href}" class="rn" data-id="${s.id}" aria-label="${lab}" style="--sc:${SCOL[s.id][0]};--sl:${SCOL[s.id][1]}"><g transform="translate(${x} ${y})"><circle class="halo" r="35"/><circle class="nb" r="26"/><use class="ico" href="#${s.icon}" x="-15" y="-15" width="30" height="30"/><use class="lk" href="#i-lock" x="-13" y="-13" width="26" height="26"/><text class="t1" x="${tx}" y="${ty}" text-anchor="${anc}">${lab}</text><text class="t2" x="${tx}" y="${ty+19}" text-anchor="${anc}"></text></g></a>`}).join("");
+try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){const m=document.getElementById("tokmove");m&&m.remove();document.getElementById("token").setAttribute("transform","translate(250 39)")}}catch(e){}
+
+/* Interaktive Übungen */
+const LAB1=`<svg viewBox="0 0 520 340" role="img" aria-label="Elektrolyse von Zinkiodid-Lösung mit nummerierten Teilen">
+<rect x="210" y="16" width="100" height="44" rx="7" fill="#2160c9"/><rect x="260" y="16" width="50" height="44" rx="7" fill="#c9341f"/><rect x="260" y="16" width="8" height="44" fill="#c9341f"/>
+<text x="235" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">−</text><text x="285" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">+</text>
+<path d="M210 38 H110 V120 M310 38 H410 V120" fill="none" stroke="#c8733a" stroke-width="6" stroke-linejoin="round"/>
+<path d="M60 135 V300 Q60 324 84 324 H436 Q460 324 460 300 V135 Z" fill="#9ec3dd" fill-opacity=".35"/>
+<ellipse cx="380" cy="270" rx="26" ry="40" fill="#b5651d" fill-opacity=".45"/>
+<rect x="100" y="110" width="20" height="195" rx="3" fill="#4a5058"/><rect x="400" y="110" width="20" height="195" rx="3" fill="#4a5058"/>
+<g stroke="#8a96a3" stroke-width="3" stroke-linecap="round"><path d="M120 280 l12 -6 M120 296 l14 3 M120 264 l10 -8"/></g>
+<circle cx="235" cy="195" r="15" fill="#8fa6bd"/><text x="235" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#14202c">Zn²⁺</text>
+<path d="M216 195 H160" stroke="var(--ink)" stroke-width="2" marker-end="url(#ah)"/>
+<circle cx="285" cy="245" r="14" fill="#b98ad6"/><text x="285" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#24122f">I⁻</text>
+<path d="M303 245 H358" stroke="var(--ink)" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M52 128 L60 135 V300 Q60 324 84 324 H436 Q460 324 460 300 V135 L468 128" fill="none" stroke="var(--quiet)" stroke-width="2.5"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+${[[1,260,92,260,64],[2,70,92,104,112],[3,452,92,416,112],[4,250,300,0,0],[5,160,284,124,284],[6,350,300,370,280],[7,235,160,235,178],[8,285,212,285,229],[9,452,180,422,180]].map(([n,x,y,lx,ly])=>`${lx?`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#b2561f" stroke-width="2"/>`:""}<circle cx="${x}" cy="${y}" r="13" fill="#b2561f"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${n}</text>`).join("")}
+</svg>`;
+const LAB2=`<svg viewBox="0 0 520 340" role="img" aria-label="Verzinken von Eisenwolle mit nummerierten Teilen">
+<rect x="210" y="16" width="100" height="44" rx="7" fill="#2160c9"/><rect x="260" y="16" width="50" height="44" rx="7" fill="#c9341f"/><rect x="260" y="16" width="8" height="44" fill="#c9341f"/>
+<text x="235" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">−</text><text x="285" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">+</text>
+<path d="M210 38 H110 V100 M310 38 H410 V110" fill="none" stroke="#c8733a" stroke-width="6" stroke-linejoin="round"/>
+<path d="M60 135 V300 Q60 324 84 324 H436 Q460 324 460 300 V135 Z" fill="#dfe8ee" fill-opacity=".55"/>
+<rect x="104" y="100" width="12" height="130" rx="2" fill="#6b6e72"/><path d="M98 228 h24 l-4 10 h-16z" fill="#6b6e72"/><g fill="none" stroke="#8d939a" stroke-width="2.2" stroke-linecap="round"><path d="M86 240 q12 14 0 28 q-10 14 6 20"/><path d="M91 244 q12 17 0 32 q-10 14 6 25"/><path d="M96 248 q12 20 0 36 q-10 14 6 20"/><path d="M101 240 q12 23 0 28 q-10 14 6 25"/><path d="M106 244 q12 14 0 32 q-10 14 6 20"/><path d="M111 248 q12 17 0 36 q-10 14 6 25"/><path d="M116 240 q12 20 0 28 q-10 14 6 20"/><path d="M121 244 q12 23 0 32 q-10 14 6 25"/></g><ellipse cx="110" cy="270" rx="26" ry="32" fill="#a9b4be" fill-opacity=".35"/>
+<rect x="395" y="110" width="30" height="195" rx="2" fill="#a9b4be" stroke="#7d8892"/>
+<circle cx="300" cy="200" r="15" fill="#8fa6bd"/><text x="300" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#14202c">Zn²⁺</text>
+<path d="M281 200 H140" stroke="var(--ink)" stroke-width="2" marker-end="url(#ah2)"/>
+<path d="M52 128 L60 135 V300 Q60 324 84 324 H436 Q460 324 460 300 V135 L468 128" fill="none" stroke="var(--quiet)" stroke-width="2.5"/>
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+${[[1,70,80,108,80],[2,452,80,412,80],[3,172,268,138,268],[4,360,280,393,280],[5,250,300,0,0],[6,300,165,300,183]].map(([n,x,y,lx,ly])=>`${lx?`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#b2561f" stroke-width="2"/>`:""}<circle cx="${x}" cy="${y}" r="13" fill="#b2561f"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${n}</text>`).join("")}
+</svg>`;
+const IA={
+ label1:{type:"label",t:"Übung: Beschrifte den Aufbau",n:"Ziehe die Begriffe auf die passenden Nummern. Ohne Maus: Begriff antippen, dann das Feld antippen.",svg:LAB1,
+  z:["Gleichspannungsquelle","Kathode (−)","Anode (+)","Elektrolyt","Zink","Iod","Kation","Anion","Elektrode"],x:["Wechselspannung","Elektrolyse","Kupfer"]},
+ sort1:{type:"sort",t:"Übung: Wohin wandern die Ionen?",n:"Sortiere die Ionen. Tipp: Gegensätzliche Ladungen ziehen sich an.",
+  b:[["wandert zur Kathode (−)",["Zn²⁺","Cu²⁺","Na⁺","Al³⁺"]],["wandert zur Anode (+)",["I⁻","Cl⁻","Br⁻","OH⁻"]]]},
+ sort2:{type:"sort",t:"Übung: Was passiert mit den Metallen im Rohkupfer?",n:"Nutze die Redoxreihe: Was ist edler, was unedler als Kupfer?",
+  b:[["scheidet sich rein am Minuspol ab",["Kupfer"]],["bleibt als Ion in der Lösung",["Zink","Eisen","Nickel"]],["fällt in den Anodenschlamm",["Silber","Gold"]]]},
+ sort3:{type:"sort",t:"Übung: Vorhersage – wie stark rostet die Eisenwolle?",n:"Sortiere die vier Gläser aus Versuch 1, bevor du das Ergebnis ansiehst. Prüfe danach mit deinen Beobachtungen.",
+  b:[["rostet kaum",["Glas 1: trocken","Glas 2: abgekochtes Wasser + Öl"]],["rostet",["Glas 3: Leitungswasser + Luft"]],["rostet stark",["Glas 4: Salzwasser + Luft"]]]},
+ label2:{type:"label",t:"Übung: Beschrifte das Verzinken",n:"Ziehe die Begriffe auf die passenden Nummern.",svg:LAB2,
+  z:["Minuspol","Pluspol","Werkstück (Eisenwolle)","Zinkblech","Zinksulfat-Lösung","Zink-Ion"],x:["Kupferblech","Iod","Rost"]}
+};
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const chip=k=>`<button class="chip" type="button" data-k="${esc(k)}">${esc(k)}</button>`;
+const mix=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const bar=`<div class="iabar"><button class="btn" type="button" data-act="check">Prüfen</button><button class="btn ghost" type="button" data-act="reset">Neu mischen</button><span class="fb" aria-live="polite"></span></div>`;
+const allChips=d=>d.type==="label"?[...d.z,...d.x]:d.b.flatMap(x=>x[1]);
+const buildIA=k=>{const el=document.getElementById("ia-"+k);if(!el)return;const d=IA[k];
+ const bank=`<div class="bank" tabindex="0" role="button" aria-label="Begriffe-Ablage">${mix(allChips(d)).map(chip).join("")}</div>`;
+ if(d.type==="label") el.innerHTML=`<h4>${d.t}</h4><p class="note">${d.n}</p><div class="lab"><div class="labfig">${d.svg}</div><ol class="zl">${d.z.map((z,i)=>`<li><span class="zn">${i+1}</span><div class="dz" tabindex="0" role="button" aria-label="Feld ${i+1}" data-acc="${esc(z)}"></div></li>`).join("")}</ol></div>${bank}${bar}`;
+ else el.innerHTML=`<h4>${d.t}</h4><p class="note">${d.n}</p>${bank}<div class="bins">${d.b.map(b=>`<div class="bin"><b>${b[0]}</b><div class="dz multi" tabindex="0" role="button" aria-label="${esc(b[0])}" data-acc="${esc(b[1].join("|"))}"></div></div>`).join("")}</div>${bar}`;
+};
+Object.keys(IA).forEach(buildIA);
+const clearMarks=ia=>{ia.querySelectorAll(".ok,.bad").forEach(e=>e.classList.remove("ok","bad"));ia.querySelector(".iabar .fb").textContent=""};
+const place=(c,t)=>{const ia=t.closest(".ia");if(!ia||c.closest(".ia")!==ia)return;
+ if(t.classList.contains("dz")&&!t.classList.contains("multi")){const old=t.querySelector(".chip");if(old&&old!==c)ia.querySelector(".bank").append(old)}
+ t.append(c);c.classList.remove("sel");clearMarks(ia)};
+let selC=null,drag=null,justDragged=false;
+document.addEventListener("pointerdown",e=>{const c=e.target.closest(".chip");if(!c||e.button>0)return;drag={c,x:e.clientX,y:e.clientY,on:false,g:null}});
+document.addEventListener("pointermove",e=>{if(!drag)return;
+ if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.on=true;const r=drag.c.getBoundingClientRect();drag.dx=e.clientX-r.left;drag.dy=e.clientY-r.top;drag.g=drag.c.cloneNode(true);drag.g.classList.add("dragghost");drag.g.style.width=r.width+"px";document.body.append(drag.g);drag.c.classList.add("drag")}
+ if(drag.on){e.preventDefault();drag.g.style.left=(e.clientX-drag.dx)+"px";drag.g.style.top=(e.clientY-drag.dy)+"px";
+  document.querySelectorAll(".dz.over").forEach(z=>z.classList.remove("over"));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".dz");if(t)t.classList.add("over")}},{passive:false});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;d.g.remove();d.c.classList.remove("drag");document.querySelectorAll(".dz.over").forEach(z=>z.classList.remove("over"));
+ const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".dz,.bank");if(t)place(d.c,t);justDragged=true;setTimeout(()=>justDragged=false,50)};
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",e=>{if(drag&&drag.g){drag.g.remove();drag.c.classList.remove("drag")}drag=null});
+document.addEventListener("click",e=>{if(justDragged)return;
+ const c=e.target.closest(".chip");
+ if(c){if(selC&&selC!==c&&c.closest(".dz")&&selC.closest(".ia")===c.closest(".ia")){place(selC,c.closest(".dz"));selC=null;return}
+  if(selC===c){c.classList.remove("sel");selC=null}else{selC&&selC.classList.remove("sel");selC=c;c.classList.add("sel")}return}
+ const t=e.target.closest(".dz,.bank");if(t&&selC){place(selC,t);selC=null;return}
+ const b=e.target.closest(".ia .iabar .btn");if(!b)return;const ia=b.closest(".ia");const k=ia.id.slice(3);
+ if(b.dataset.act==="reset"){buildIA(k);selC=null;return}
+ let right=0,total=0;clearMarks(ia);
+ ia.querySelectorAll(".dz").forEach(z=>{const acc=z.dataset.acc.split("|");
+  if(z.classList.contains("multi")){total+=acc.length;z.querySelectorAll(".chip").forEach(c=>{const ok=acc.includes(c.dataset.k);c.classList.add(ok?"ok":"bad");if(ok)right++})}
+  else{total++;const c=z.querySelector(".chip");const ok=!!c&&acc.includes(c.dataset.k);z.classList.add(ok?"ok":"bad");if(c)c.classList.add(ok?"ok":"bad");if(ok)right++}});
+ ia.querySelector(".iabar .fb").textContent=right===total?`Alle ${total} richtig – stark!`:`${right} von ${total} richtig. Rot markierte Begriffe noch einmal verschieben.`});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".dz,.bank")){e.preventDefault();e.target.click()}});
+
+
+/* Bewegliche Grafik: Elektrolyse von Zinkiodid (Station 2) */
+(()=>{const box=document.getElementById("zia");if(!box)return;
+const NS="http://www.w3.org/2000/svg";
+const STEPS=[["Alles läuft","Die Spannungsquelle pumpt Elektronen von der Anode (Pluspol) zur Kathode (Minuspol). Gleichzeitig wandern die Ionen: Zink-Ionen (Kationen) zur Kathode, Iodid-Ionen (Anionen) zur Anode.","",null],
+ ["1 · Ionen wandern","Die Kationen Zn²⁺ werden von der Kathode (Minuspol) angezogen, die Anionen I⁻ von der Anode (Pluspol). Ohne frei bewegliche Ionen ginge das nicht.","","sol"],
+ ["2 · Kathode: Reduktion","Jedes Zink-Ion nimmt an der Kathode 2 Elektronen auf und wird zu einem Zink-Atom. Zink scheidet sich als grauer Belag ab.","Zn²⁺ + 2 e⁻ → Zn","neg"],
+ ["3 · Anode: Oxidation","Jedes Iodid-Ion gibt an der Anode 1 Elektron ab. Zwei Iod-Atome verbinden sich zu einem Iod-Molekül – die Lösung färbt sich dort braun.","2 I⁻ → I₂ + 2 e⁻","pos"],
+ ["4 · Elektronen im Kabel","Die an der Anode abgegebenen Elektronen fließen durch das Kabel und die Spannungsquelle zur Kathode. Für jedes Zink-Atom werden 2 Iodid-Ionen oxidiert.","Zn²⁺ + 2 I⁻ → Zn + I₂","wire"]];
+box.innerHTML=`<div class="ziahead"><h4>Bewegliche Grafik: Elektrolyse von Zinkiodid</h4><p class="note">Starte die Animation und klicke dich durch die Schritte. So entsteht bei einer Elektrolyse aus Metall-Ionen ein Metall.</p></div>
+<div class="ziagrid"><div class="ziafig"><svg viewBox="0 0 640 380" role="img" aria-label="Animierte Elektrolyse von Zinkiodid-Lösung"><defs>
+<linearGradient id="zliq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ecfb"/><stop offset="1" stop-color="#a9d2f2"/></linearGradient>
+<radialGradient id="zplume"><stop offset="0" stop-color="#9a4a12" stop-opacity=".9"/><stop offset="1" stop-color="#c9741f" stop-opacity="0"/></radialGradient></defs>
+<path d="M260 38 H150 V104 M380 38 H490 V104" fill="none" stroke="#e3965c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="zel"></g>
+<rect x="260" y="14" width="120" height="48" rx="12" fill="#5b8def"/><rect x="320" y="14" width="60" height="48" rx="12" fill="#f07a5f"/><rect x="320" y="14" width="12" height="48" fill="#f07a5f"/>
+<text x="290" y="47" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">−</text><text x="350" y="47" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">+</text>
+<path d="M60 118 V330 Q60 352 82 352 H558 Q580 352 580 330 V118 Z" fill="url(#zliq)"/>
+<ellipse id="zpl" cx="470" cy="250" rx="46" ry="90" fill="url(#zplume)" opacity="0"/>
+<rect x="140" y="100" width="20" height="235" rx="4" fill="#5d6670"/><rect x="480" y="100" width="20" height="235" rx="4" fill="#5d6670"/>
+<g id="zdep"></g><g id="zpart"></g>
+<path d="M52 110 L60 118 V330 Q60 352 82 352 H558 Q580 352 580 330 V118 L588 110" fill="none" stroke="#8fb9de" stroke-width="3"/>
+<text x="166" y="132" font-size="16" font-weight="800" fill="#2a63b8">Kathode (−)</text><text x="474" y="132" text-anchor="end" font-size="16" font-weight="800" fill="#c2402b">Anode (+)</text>
+<g id="zhl" fill="none" stroke="var(--cu)" stroke-width="3" stroke-dasharray="7 6"></g>
+</svg></div>
+<div class="ziaside"><div class="ziactl"><button class="btn" type="button" id="zplay">Start</button><button class="btn ghost" type="button" id="zreset">Neu starten</button>
+<label class="zspeed">Tempo <input type="range" id="zspd" min="0.3" max="2" step="0.1" value="1" aria-label="Tempo"></label></div>
+<div class="zsteps" role="tablist">${STEPS.map((s,i)=>`<button type="button" class="zstep" data-i="${i}" aria-selected="${i===0}">${s[0]}</button>`).join("")}</div>
+<div class="ztext" aria-live="polite"></div>
+<div class="zcount"><div><b id="zcz">0</b>Zink-Atome abgeschieden</div><div><b id="zci">0</b>Iod-Moleküle gebildet</div><div><b id="zce">0</b>Elektronen durchs Kabel</div></div></div></div>`;
+const g=id=>box.querySelector("#"+id);
+const part=g("zpart"),dep=g("zdep"),elg=g("zel"),hl=g("zhl"),plume=g("zpl");
+const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const ion=(fill,txt,tc)=>{const gg=mk("g",{});gg.append(mk("circle",{r:13,fill}));const t=mk("text",{y:4.5,"text-anchor":"middle","font-size":txt.length>2?10:12,"font-weight":800,fill:tc});t.textContent=txt;gg.append(t);part.append(gg);return gg};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const WIRE=[[490,104],[490,38],[380,38],[260,38],[150,38],[150,104]];
+const segL=WIRE.slice(1).map((p,i)=>Math.hypot(p[0]-WIRE[i][0],p[1]-WIRE[i][1]));const WL=segL.reduce((a,b)=>a+b,0);
+const onWire=d=>{let k=0;while(k<segL.length-1&&d>segL[k]){d-=segL[k];k++}const a=WIRE[k],b=WIRE[k+1],f=Math.min(1,d/segL[k]);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+let S;
+const reset=()=>{part.innerHTML="";dep.innerHTML="";elg.innerHTML="";
+ S={zn:[],io:[],el:[],bank:0,wait:[],mol:[],nz:0,ni:0,ne:0,dep:0};
+ for(let i=0;i<6;i++)S.zn.push(newZn());for(let i=0;i<12;i++)S.io.push(newIo());plume.setAttribute("opacity",0);upd()};
+const newZn=()=>({x:rnd(200,450),y:rnd(150,330),g:ion("#8fb8e8","Zn²⁺","#1d3a5f"),st:"go"});
+const newIo=()=>({x:rnd(190,440),y:rnd(150,330),g:ion("#c9a8e8","I⁻","#3d2160"),st:"go"});
+const upd=()=>{g("zcz").textContent=S.nz;g("zci").textContent=S.ni;g("zce").textContent=S.ne};
+const depositZn=()=>{const k=S.dep++;const col=k%2,row=Math.floor(k/2)%15;const x=172+col*15+(Math.floor(k/30)*30),y=320-row*14;
+ const gg=mk("g",{transform:`translate(${x} ${y})`});gg.append(mk("circle",{r:7.5,fill:"#8a949e",stroke:"#6b747e"}));const t=mk("text",{y:3,"text-anchor":"middle","font-size":7,"font-weight":800,fill:"#fff"});t.textContent="Zn";gg.append(t);dep.append(gg)};
+const step=(dt,sp)=>{const v=38*sp*dt;
+ S.zn.forEach(z=>{if(z.st==="go"){const tx=174,ty=Math.max(140,Math.min(330,z.y));z.x+=Math.sign(tx-z.x)*Math.min(v,Math.abs(tx-z.x))+rnd(-.6,.6)*sp;z.y+=rnd(-1,1)*sp*.8;z.y=Math.max(135,Math.min(335,z.y));if(z.x<=176){z.st="wait"}}
+  if(z.st==="wait"&&S.bank>=2){S.bank-=2;z.st="done";z.g.remove();depositZn();S.nz++;upd();S.zn.push(newZn())}
+  if(z.st!=="done")z.g.setAttribute("transform",`translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})`)});
+ S.zn=S.zn.filter(z=>z.st!=="done");
+ S.io.forEach(a=>{if(a.st==="go"){const tx=466;a.x+=Math.sign(tx-a.x)*Math.min(v*1.1,Math.abs(tx-a.x))+rnd(-.6,.6)*sp;a.y+=rnd(-1,1)*sp*.8;a.y=Math.max(135,Math.min(335,a.y));
+   if(a.x>=464){a.st="atom";a.g.querySelector("circle").setAttribute("fill","#a0522d");const t=a.g.querySelector("text");t.textContent="I";t.setAttribute("fill","#fff");
+    S.el.push({d:0,c:elg.appendChild(mk("circle",{r:4.5,fill:"#f2b705",stroke:"#fff","stroke-width":1.2}))});S.wait.push(a)}}
+  a.g.setAttribute("transform",`translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`)});
+ while(S.wait.length>=2){const a=S.wait.shift(),b=S.wait.shift();a.st=b.st="gone";a.g.remove();b.g.remove();
+  const m=mk("g",{});m.append(mk("circle",{cx:-7,r:8,fill:"#8b3f10"}),mk("circle",{cx:7,r:8,fill:"#8b3f10"}));const t=mk("text",{y:3.5,"text-anchor":"middle","font-size":9,"font-weight":800,fill:"#fff"});t.textContent="I₂";m.append(t);part.append(m);
+  S.mol.push({x:458,y:(a.y+b.y)/2,life:0,g:m});S.ni++;upd();S.io.push(newIo(),newIo());plume.setAttribute("opacity",Math.min(.75,+plume.getAttribute("opacity")+.04))}
+ S.io=S.io.filter(a=>a.st!=="gone");
+ S.mol.forEach(m=>{m.life+=dt*sp;m.x+=rnd(-.4,.6)*sp;m.y-=4*dt*sp;m.g.setAttribute("transform",`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`);m.g.setAttribute("opacity",Math.max(0,1-m.life/4).toFixed(2))});
+ S.mol=S.mol.filter(m=>{if(m.life>=4){m.g.remove();return false}return true});
+ S.el.forEach(e=>{e.d+=v*5;const [x,y]=onWire(Math.min(e.d,WL));e.c.setAttribute("cx",x.toFixed(1));e.c.setAttribute("cy",y.toFixed(1))});
+ S.el=S.el.filter(e=>{if(e.d>=WL){e.c.remove();S.bank++;S.ne++;upd();return false}return true});
+ if(S.dep>=58){S.dep=0;dep.innerHTML=""}};
+let run=false,last=0,vis=true,raf=0;
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(run&&vis)step(dt,+g("zspd").value);raf=requestAnimationFrame(loop)};
+const setRun=r=>{run=r;g("zplay").textContent=r?"Pause":"Start";g("zplay").setAttribute("aria-pressed",r)};
+const HL={sol:'<rect x="66" y="140" width="508" height="205" rx="18"/>',neg:'<rect x="128" y="96" width="92" height="248" rx="14"/>',pos:'<rect x="420" y="96" width="92" height="248" rx="14"/>',wire:'<path d="M150 104 V38 H490 V104" stroke-width="14" stroke-opacity=".35"/>'};
+const show=i=>{const s=STEPS[i];box.querySelectorAll(".zstep").forEach(b=>b.setAttribute("aria-selected",+b.dataset.i===i));
+ box.querySelector(".ztext").innerHTML=`<p>${s[1]}</p>${s[2]?`<p class="zeq">${s[2]}</p>`:""}`;hl.innerHTML=s[3]?HL[s[3]]:""};
+g("zplay").addEventListener("click",()=>setRun(!run));
+g("zreset").addEventListener("click",()=>{reset();setRun(true)});
+box.querySelector(".zsteps").addEventListener("click",e=>{const b=e.target.closest(".zstep");if(b)show(+b.dataset.i)});
+reset();show(0);
+let reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+try{const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(box)}catch(e){}
+setRun(!reduce);raf=requestAnimationFrame(loop);
+})();
+
+/* Video-Checkliste */
+const MUST=["Drei Voraussetzungen: Gleichspannungsquelle, zwei Elektroden, Elektrolyt mit frei beweglichen Ionen","Aufbau mit Minuspol und Pluspol","Ionen wandern sichtbar zu den Polen (Teilchenebene)","Reduktion am Minuspol und Oxidation am Pluspol, mit Teilgleichungen","Erzwungene Reaktion: Es wird elektrische Energie gebraucht","Ein Anwendungsbeispiel","Hochformat, 60–90 Sekunden, Text-Overlays"];
+document.getElementById("must").innerHTML=MUST.map((m,i)=>`<label class="chk"><input type="checkbox" id="vid-m${i}" ${store[`vid-m${i}`]?"checked":""}><span>${m}</span></label>`).join("")+VIDEO.checks.map((c,i)=>`<label class="chk"><input type="checkbox" id="vid-c${i}" ${store[`vid-c${i}`]?"checked":""}><span><b>${c}</b></span></label>`).join("");
+
+const progress=()=>{
+ let tot=0,done=0;
+ ALL.forEach(s=>{const n=s.checks.length;const d=s.checks.filter((_,i)=>store[`${s.id}-c${i}`]).length;tot+=n;done+=d;
+  const el=document.getElementById("st-"+s.id);if(el)el.textContent=`${d}/${n} erledigt`;
+  const nd=document.querySelector(`.node[data-id="${s.id}"]`);if(nd)nd.classList.toggle("done",d===n)});
+ document.getElementById("prog").textContent=`${done} von ${tot} Schritten erledigt`;
+ let here=false;
+ ALL.forEach(s=>{const g=document.querySelector(`.rn[data-id="${s.id}"]`);if(!g)return;const n=s.checks.length,d=s.checks.filter((_,i)=>store[`${s.id}-c${i}`]).length;
+  g.classList.toggle("done",d===n);const isHere=!here&&d<n&&isOpen(s.id);g.classList.toggle("here",isHere);if(isHere)here=true;g.querySelector(".t2").textContent=`${d}/${n} erledigt`});
+ document.getElementById("meter").style.width=(tot?done/tot*100:0)+"%";
+};
+document.addEventListener("change",e=>{const t=e.target;if(t.matches('.chk input')){store[t.id]=t.checked;save();progress()}});
+progress();
+
+const applyLocks=()=>{ORDER.forEach(id=>{const open=isOpen(id);
+ const sec=document.getElementById(id);if(sec&&id!=="vid")sec.classList.toggle("locked",!open);
+ document.querySelectorAll(`.rn[data-id="${id}"],.node[data-id="${id}"]`).forEach(n=>n.classList.toggle("locked",!open));
+ const a=document.querySelector(`nav.top a[href="#${id}"]`);if(a)a.classList.toggle("locked",!open);
+ const box=document.querySelector(`.unlock[data-id="${id}"] .ustat`);if(box){const n=solved(id),nx=ORDER[ORDER.indexOf(id)+1];
+  box.className="ustat"+(n>=2?" done":"");box.innerHTML=n>=2?`${n} von ${UNL[id].length} richtig – ${NAMES[nx]} ist freigeschaltet. <a href="${nx==="vid"?"#video":"#"+nx}">Weiter</a>`:`${n} von ${UNL[id].length} richtig – noch ${2-n} bis zur Freischaltung.`}})};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-unlock]");if(!b)return;const id=b.dataset.unlock;
+ document.querySelectorAll(`.unlock[data-id="${id}"] .uq`).forEach(q=>{const i=+q.dataset.i;const inp=q.querySelector("input");const v=norm(inp.value);store[`ua-${id}-${i}`]=inp.value;
+  const ok=v!==""&&UNL[id][i][1].some(a=>norm(a)===v);if(ok)store[`u-${id}-${i}`]=true;
+  const st=q.querySelector(".st");q.classList.toggle("ok",ok);q.classList.toggle("no",!ok&&v!=="");st.textContent=ok?"✓ richtig":(v===""?"":"Noch nicht. Tipp: "+UNL[id][i][2])});
+ save();applyLocks();progress()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".uq input")){e.preventDefault();e.target.closest(".unlock").querySelector("[data-unlock]").click()}});
+document.addEventListener("click",e=>{const m=document.getElementById("lkmsg");
+ if(e.target.id==="lkbtn"){store.unlockAll=true;save();applyLocks();progress();m.textContent="Alle Stationen sind auf diesem Gerät freigeschaltet."}
+ if(e.target.id==="lkoff"){delete store.unlockAll;save();applyLocks();progress();m.textContent="Sperren wieder aktiv."}});
+const LKD={"s":"TxqBfxiNou0GzapAzPcslQ==","i":"CviZDJ38i+i208SD","c":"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"};
+const lkOpen=async()=>{const msg=document.getElementById("lkgmsg"),code=document.getElementById("lkpw").value.trim().toLowerCase();if(!code)return;
+ msg.textContent="Wird geöffnet …";
+ try{const u=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));const c=crypto.subtle;
+  const base=await c.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
+  const key=await c.deriveKey({name:"PBKDF2",salt:u(LKD.s),iterations:150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await c.decrypt({name:"AES-GCM",iv:u(LKD.i)},key,u(LKD.c));
+  const body=document.getElementById("lkbody");body.innerHTML=new TextDecoder().decode(pt);body.hidden=false;document.getElementById("lkgate").remove()}
+ catch(err){msg.textContent=window.crypto&&crypto.subtle?"Code nicht erkannt.":"Dieser Browser kann den Bereich nicht entschlüsseln."}};
+document.getElementById("lkopen").addEventListener("click",lkOpen);
+document.getElementById("lkpw").addEventListener("keydown",e=>{if(e.key==="Enter")lkOpen()});
+applyLocks();
+
+
+document.addEventListener("click",e=>{const b=e.target.closest(".fbtn");if(!b)return;const id=b.dataset.feel;store["feel-"+id]=b.dataset.v;save();
+ document.querySelectorAll(`.fbtn[data-feel="${id}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))});
+/* Quiz + Beobachtung aufdecken */
+document.addEventListener("click",e=>{
+ const o=e.target.closest(".opt");
+ if(o){const q=o.closest(".q");const a=+q.dataset.a;const fb=q.querySelector(".fb");
+  q.querySelectorAll(".opt").forEach(b=>b.classList.remove("right","wrong"));
+  if(+o.dataset.j===a){o.classList.add("right");fb.textContent="Richtig! "+fb.dataset.why}else{o.classList.add("wrong");fb.textContent="Noch nicht. Lies die Info noch einmal und versuche es erneut."}}
+ const h=e.target.closest(".hideobs button");
+ if(h){h.hidden=true;h.nextElementSibling.hidden=false}
+});
+
+/* Fachsprache: Daten */
+const W=[
+["die Elektrolyse","die Elektrolysen","Grundlagen","Eine Redoxreaktion, die durch elektrische Energie (Gleichspannung) erzwungen wird.","Bei der Elektrolyse von Zinkiodid entstehen Zink und Iod.","Nicht verwechseln mit dem Elektrolyten (dem Stoff, der die Ionen enthält)."],
+["der Elektrolyt","die Elektrolyte","Grundlagen","Lösung oder Schmelze mit frei beweglichen Ionen, die den Strom leitet.","Als Elektrolyt dient eine Zinkiodid-Lösung.","Der Elektrolyt ist der Stoff, die Elektrolyse der Vorgang."],
+["die Elektrode","die Elektroden","Grundlagen","Elektrischer Leiter, der in den Elektrolyten taucht, z. B. ein Graphitstab.","Am Minuspol taucht eine Graphitelektrode in die Lösung.","Nicht „Elektrolode“ oder „Elektrone“."],
+["die Gleichspannungsquelle","die Gleichspannungsquellen","Grundlagen","Batterie oder Netzgerät mit festem Plus- und Minuspol.","Die Gleichspannungsquelle liefert 4,5 Volt.","Wechselspannung aus der Steckdose ist nicht geeignet."],
+["der Minuspol (die Kathode)","die Minuspole","Grundlagen","Pol mit Elektronenüberschuss. Hier werden Ionen reduziert.","Am Minuspol scheidet sich Zink ab.","Bei der Elektrolyse gilt: Kathode = Minuspol."],
+["der Pluspol (die Anode)","die Pluspole","Grundlagen","Pol mit Elektronenmangel. Hier werden Ionen oxidiert.","Am Pluspol entsteht Iod.","Bei der Elektrolyse gilt: Anode = Pluspol."],
+["das Kation","die Kationen","Grundlagen","Positiv geladenes Ion. Es wandert zum Minuspol.","Zink-Ionen sind Kationen.","Kation = positiv, Anion = negativ."],
+["das Anion","die Anionen","Grundlagen","Negativ geladenes Ion. Es wandert zum Pluspol.","Iodid-Ionen sind Anionen.","Das Anion wandert zur Anode (Pluspol)."],
+["frei beweglich","–","Grundlagen","Ionen, die sich in einer Lösung oder Schmelze bewegen können – im festen Salz können sie das nicht.","Nur frei bewegliche Ionen können zu den Elektroden wandern.","Festes Salz leitet den Strom nicht."],
+["sich abscheiden","schied sich ab, hat sich abgeschieden","Grundlagen","Als Feststoff an einer Elektrode entstehen.","Am Minuspol scheidet sich Kupfer ab.","Nicht „scheidet ab sich“."],
+["die Reduktion","die Reduktionen","Grundlagen","Aufnahme von Elektronen.","Am Minuspol findet die Reduktion statt.","Reduktion = Elektronen aufnehmen."],
+["die Oxidation","die Oxidationen","Grundlagen","Abgabe von Elektronen.","Am Pluspol findet die Oxidation statt.","Oxidation = Elektronen abgeben."],
+["erzwungen / freiwillig","–","Grundlagen","Freiwillige Reaktionen laufen von selbst ab, erzwungene brauchen Energie von außen.","Die Elektrolyse ist eine erzwungene Redoxreaktion.","Nicht „gezwungen“."],
+["die Raffination","die Raffinationen","Metallgewinnung","Reinigung eines Metalls, z. B. von Rohkupfer durch Elektrolyse.","Durch Raffination entsteht Kupfer mit 99,99 % Reinheit.",""],
+["der Anodenschlamm","–","Metallgewinnung","Bodensatz aus edlen Metallen (Silber, Gold) bei der Kupfer-Raffination.","Aus dem Anodenschlamm gewinnt man Silber.",""],
+["die Schmelzflusselektrolyse","die Schmelzflusselektrolysen","Metallgewinnung","Elektrolyse einer Salzschmelze, z. B. zur Gewinnung von Aluminium.","Aluminium wird durch Schmelzflusselektrolyse gewonnen.",""],
+["die Korrosion","die Korrosionen","Korrosion","Zerstörung eines Metalls durch Reaktion mit der Umgebung.","Korrosion verursacht große Schäden an Brücken.",""],
+["rosten / der Rost","rostete, ist gerostet","Korrosion","Korrosion von Eisen mit Wasser und Sauerstoff; Rost ist das bröckelige Produkt.","Die Eisenwolle im Salzwasser ist stark gerostet.","Nur Eisen „rostet“; andere Metalle „korrodieren“."],
+["galvanisieren","galvanisierte, hat galvanisiert","Korrosionsschutz","Ein Werkstück durch Elektrolyse mit einer Metallschicht überziehen.","Die Schraube wurde galvanisch verzinkt.","Das Werkstück ist immer der Minuspol."],
+["verzinken","verzinkte, hat verzinkt","Korrosionsschutz","Mit einer Zinkschicht überziehen.","Verzinkte Zäune rosten kaum.",""],
+["das Werkstück","die Werkstücke","Korrosionsschutz","Der Gegenstand, der beim Galvanisieren beschichtet wird.","Das Werkstück hängt am Minuspol.",""],
+["unedel / edel","unedler, am unedelsten","Korrosionsschutz","Unedle Metalle geben leicht Elektronen ab, edle schwer.","Zink ist unedler als Eisen und schützt es deshalb.","Steigerung: unedler, nicht „mehr unedel“."]
+];
+const CATS=["Alle","Grundlagen","Metallgewinnung","Korrosion","Korrosionsschutz"];
+let cat="Alle";
+const renderCards=()=>{
+ document.getElementById("filters").innerHTML=CATS.map(c=>`<button type="button" class="${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("");
+ document.getElementById("cards").innerHTML=W.filter(w=>cat==="Alle"||w[2]===cat).map(w=>`<button class="card" type="button" aria-label="${w[0]} – umdrehen"><span class="ci"><span class="side front"><span class="tag">${w[2]}</span><span class="w">${w[0]}</span><span class="g">Plural/Formen: ${w[1]}</span></span><span class="side back"><b>${w[0]}</b><span>${w[3]}</span><span class="ex">„${w[4]}“</span>${w[5]?`<span class="warn">Achtung: ${w[5]}</span>`:""}</span></span></button>`).join("");
+};
+renderCards();
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;renderCards()}});
+document.getElementById("cards").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)c.classList.toggle("flip")});
+
+/* Tabs */
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;
+ document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b===t?"true":"false"));
+ document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!=="p-"+t.dataset.t)});
+
+/* Zuordnen */
+let pick=null,found=0,round=[];
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const newRound=()=>{round=shuffle(W).slice(0,6);found=0;pick=null;
+ document.getElementById("mleft").innerHTML=round.map((w,i)=>`<button class="mbtn" type="button" data-i="${i}" data-s="l">${w[0]}</button>`).join("");
+ document.getElementById("mright").innerHTML=shuffle(round.map((w,i)=>[w,i])).map(([w,i])=>`<button class="mbtn" type="button" data-i="${i}" data-s="r">${w[3]}</button>`).join("");
+ document.getElementById("mscore").textContent="0 von 6 gefunden";};
+newRound();
+document.getElementById("mnew").addEventListener("click",newRound);
+document.querySelector(".match").addEventListener("click",e=>{const b=e.target.closest(".mbtn");if(!b||b.classList.contains("done"))return;
+ if(!pick||pick.dataset.s===b.dataset.s){document.querySelectorAll(`.mbtn[data-s="${b.dataset.s}"]`).forEach(x=>x.classList.remove("sel"));b.classList.add("sel");pick=b;return}
+ if(pick.dataset.i===b.dataset.i){[pick,b].forEach(x=>{x.classList.remove("sel");x.classList.add("done")});found++;
+  document.getElementById("mscore").textContent=found===6?"Alle 6 gefunden – stark!":`${found} von 6 gefunden`}
+ else{[pick,b].forEach(x=>{x.classList.remove("sel");x.classList.add("no");setTimeout(()=>x.classList.remove("no"),320)})}
+ pick=null});
+
+/* Lückensätze */
+const CL=[
+["Bei einer Elektrolyse wird eine Redoxreaktion durch elektrische Energie",["erzwungen","verhindert","beschleunigt"],0,"."],
+["Positiv geladene Ionen heißen",["Anionen","Kationen"],1,"und wandern zum Minuspol."],
+["Am Minuspol nehmen die Zink-Ionen Elektronen auf. Das ist eine",["Oxidation","Reduktion"],1,"."],
+["Am Pluspol geben die Iodid-Ionen Elektronen ab. Das ist eine",["Oxidation","Reduktion"],0,"."],
+["Der Stoff mit den frei beweglichen Ionen heißt",["Elektrolyt","Elektrode","Elektrolyse"],0,"."],
+["Beim Galvanisieren ist das Werkstück immer der",["Pluspol","Minuspol"],1,"."],
+["Zink schützt Eisen, weil Zink",["edler","unedler"],1,"als Eisen ist."],
+["Bei der Kupfer-Raffination landen Silber und Gold im",["Anodenschlamm","Elektrolyten"],0,"."]
+];
+const renderCl=()=>{document.getElementById("clz").innerHTML=CL.map((c,i)=>`<p>${i+1}. ${c[0]} <select id="cl${i}" aria-label="Lücke ${i+1}"><option value="">…</option>${c[1].map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select> ${c[3]}</p>`).join("");document.getElementById("clzres").textContent=""};
+renderCl();
+document.getElementById("clzcheck").addEventListener("click",()=>{let r=0;CL.forEach((c,i)=>{const s=document.getElementById("cl"+i);const ok=s.value!==""&&+s.value===c[2];s.classList.toggle("ok",ok);s.classList.toggle("bad",!ok);if(ok)r++});
+ document.getElementById("clzres").textContent=`${r} von ${CL.length} richtig.`+(r===CL.length?" Perfekt!":" Rot markierte Lücken noch einmal versuchen.")});
+document.getElementById("clzreset").addEventListener("click",renderCl);
+
+/* Storyboard */
+const SC=["Hook (0–3 s)","Die Frage (3–10 s)","Voraussetzungen und Aufbau (10–30 s)","Ionen wandern (30–45 s)","Pole und Gleichungen (45–65 s)","Anwendung und Quizfrage (65–90 s)"];
+const sb=store.sb||{};
+document.getElementById("sb").innerHTML=SC.map((t,i)=>`<div class="scene"><b>Szene ${i+1}</b><span class="note">${t}</span>
+<label for="sb${i}b">Was sieht man?</label><textarea id="sb${i}b" rows="2">${(sb[`b${i}`]||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</textarea>
+<label for="sb${i}t">Was wird gesagt?</label><textarea id="sb${i}t" rows="3">${(sb[`t${i}`]||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</textarea>
+<label for="sb${i}d">Dauer (Sekunden)</label><input type="text" id="sb${i}d" inputmode="numeric" value="${(sb[`d${i}`]||"").replace(/[&<>"]/g,"")}"></div>`).join("");
+document.getElementById("sb").addEventListener("input",e=>{const m=e.target.id.match(/^sb(\d)([btd])$/);if(!m)return;sb[m[2]+m[1]]=e.target.value;store.sb=sb;save()});
+document.getElementById("sbcopy").addEventListener("click",async()=>{const txt=SC.map((t,i)=>`Szene ${i+1} – ${t}\nBild: ${sb["b"+i]||""}\nText: ${sb["t"+i]||""}\nDauer: ${sb["d"+i]||""} s`).join("\n\n");
+ const m=document.getElementById("sbmsg");try{await navigator.clipboard.writeText(txt);m.textContent="Kopiert."}catch(err){m.textContent="Kopieren wurde vom Browser blockiert – markiere den Text in den Feldern von Hand."}});
+document.getElementById("sbclear").addEventListener("click",()=>{for(const k in sb)delete sb[k];store.sb=sb;save();document.querySelectorAll("#sb textarea,#sb input").forEach(x=>x.value="");document.getElementById("sbmsg").textContent="Geleert."});
+
+/* Bewertungsbogen */
+const R=[["A","Fachlicher Inhalt",[
+ ["Voraussetzungen","Alle drei Voraussetzungen genannt und gezeigt",4],
+ ["Aufbau","Minuspol, Pluspol, Elektroden und Elektrolyt richtig zugeordnet",4],
+ ["Teilchenebene","Wanderung der Ionen und Elektronenfluss anschaulich dargestellt",4],
+ ["Vorgänge an den Polen","Reduktion und Oxidation richtig zugeordnet, Teilgleichungen korrekt",5],
+ ["Anwendung","Bezug zu Metallgewinnung oder Korrosionsschutz, fachlich richtig",3]]],
+["B","Reel-Gestaltung",[
+ ["Hook","Die ersten 3 Sekunden machen neugierig (Frage, Effekt, Experiment)",3],
+ ["Roter Faden","Eine klare Kernbotschaft, logische Reihenfolge, keine Umwege",3],
+ ["Visualisierung","Modelle, Pfeile, Farben und Text-Overlays helfen beim Verstehen",3],
+ ["Ohne Ton verständlich","Wichtige Begriffe und Gleichungen als gut lesbarer Text im Bild",2],
+ ["Format und Tempo","Hochformat 9:16, 60–90 Sekunden, angenehmes Tempo",2],
+ ["Abschluss","Zusammenfassung oder Quizfrage an die Zuschauer",1]]],
+["C","Sprache",[
+ ["Fachsprache","Fachwörter durchgehend richtig benutzt",4],
+ ["Ton","Gut verständlich, deutlich gesprochen, keine Störgeräusche",2]]]];
+const rb=store.rb||{};
+let max=0;
+document.getElementById("raster").innerHTML=R.map(([k,g,rows])=>{const sub=rows.reduce((a,r)=>a+r[2],0);max+=sub;
+ return `<tr class="grp"><td colspan="2">${k} · ${g}</td><td class="num">${sub}</td><td></td></tr>`+rows.map((r,i)=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num"><input type="text" inputmode="numeric" id="rb-${k}${i}" data-max="${r[2]}" aria-label="Selbstcheck ${r[0]}" value="${(rb[k+i]??"").toString().replace(/[^0-9]/g,"")}"></td></tr>`).join("")}).join("");
+document.getElementById("rmax").textContent=max;
+const rsum=()=>{let t=0;document.querySelectorAll("#raster input").forEach(x=>{const v=Math.min(+x.value||0,+x.dataset.max);t+=v});document.getElementById("rsum").textContent=t};
+rsum();
+document.getElementById("raster").addEventListener("input",e=>{const x=e.target;if(!x.matches("input"))return;x.value=x.value.replace(/[^0-9]/g,"");if(+x.value>+x.dataset.max)x.value=x.dataset.max;rb[x.id.slice(3)]=x.value;store.rb=rb;save();rsum()});
+
+/* Lehrkraft */
+/* Speichercode: Fortschritt als kurzer Code */
+(()=>{const A="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const bkeys=()=>{const k=[];Object.keys(UNL).forEach(id=>UNL[id].forEach((_,i)=>k.push(`u-${id}-${i}`)));ALL.forEach(s=>s.checks.forEach((_,i)=>k.push(`${s.id}-c${i}`)));MUST.forEach((_,i)=>k.push(`vid-m${i}`));return k};
+const FV=["","g","y","r"];
+const enc=()=>{let n=0n;const push=(v,b)=>{n=(n<<BigInt(b))|BigInt(v)};
+ push(1,3);push(Math.max(0,ORDER.indexOf(store.last||"s0")),3);
+ ALL.forEach(s=>push(Math.max(0,FV.indexOf(store["feel-"+s.id]||"")),2));
+ bkeys().forEach(k=>push(store[k]?1:0,1));
+ let s="";while(n>0n){s=A[Number(n&31n)]+s;n>>=5n}
+ let c=0;[...s].forEach((ch,i)=>c+=(i+1)*A.indexOf(ch));s+=A[c%32];
+ return s.match(/.{1,4}/g).join("-")};
+const dec=code=>{let s=code.toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/I/g,"1");if(s.length<3)return null;
+ const body=s.slice(0,-1);let c=0;for(const [i,ch] of [...body].entries()){const v=A.indexOf(ch);if(v<0)return null;c+=(i+1)*v}if(A[c%32]!==s.slice(-1))return null;
+ let n=0n;for(const ch of body)n=(n<<5n)|BigInt(A.indexOf(ch));
+ const keys=bkeys(),tot=6+ALL.length*2+keys.length;const bits=n.toString(2).padStart(tot,"0");if(bits.length!==tot)return null;
+ let p=0;const take=b=>{const v=parseInt(bits.slice(p,p+b),2);p+=b;return v};
+ if(take(3)!==1)return null;const r={last:ORDER[take(3)]||"s0",feel:{},b:{}};
+ ALL.forEach(s=>r.feel[s.id]=FV[take(2)]||"");keys.forEach(k=>r.b[k]=take(1)===1);return r};
+const $=id=>document.getElementById(id);
+const show=()=>{$("svcode").textContent=enc();const l=store.last;$("svlast").innerHTML=l&&l!=="s0"?`Zuletzt warst du bei <a href="#${l==="vid"?"video":l}">${NAMES[l]}</a>.`:"Schreibe den Code am Ende der Stunde in dein Lernjournal."};
+try{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="video"?"vid":e.target.id;if(ORDER.includes(id)&&isOpen(id)&&store.last!==id){store.last=id;save();show()}}}),{rootMargin:"-40% 0px -50% 0px"});
+ ORDER.forEach(id=>{const el=$(id==="vid"?"video":id);if(el)io.observe(el)})}catch(e){}
+document.addEventListener("change",()=>setTimeout(show,0));document.addEventListener("click",e=>{if(e.target.closest(".fbtn,.unlock .btn"))setTimeout(show,0)});
+$("svcopy").addEventListener("click",async()=>{const t=$("svcode").textContent;try{await navigator.clipboard.writeText(t);$("svmsg").textContent="Code kopiert."}catch(e){$("svmsg").textContent="Kopieren ging nicht – schreib den Code einfach ab."}});
+$("svload").addEventListener("click",()=>{const r=dec($("svin").value);if(!r){$("svmsg").textContent="Dieser Code stimmt nicht. Prüfe jedes Zeichen (0 statt O, 1 statt I gibt es nicht)."; return}
+ ALL.forEach(s=>{if(r.feel[s.id])store["feel-"+s.id]=r.feel[s.id];else delete store["feel-"+s.id]});
+ for(const k in r.b){if(r.b[k]){store[k]=true;const m=k.match(/^u-(s\d)-(\d)$/);if(m)store[`ua-${m[1]}-${m[2]}`]=UNL[m[1]][+m[2]][1][0]}else delete store[k]}
+ store.last=r.last;save();const h=r.last==="vid"?"video":r.last;try{location.hash=h}catch(e){}location.reload()});
+$("svin").addEventListener("keydown",e=>{if(e.key==="Enter")$("svload").click()});
+show();
+if(store.last&&store.last!=="s0"&&!location.hash){$("svgo").hidden=false;$("svgo").href="#"+(store.last==="vid"?"video":store.last);$("svgo").textContent="Weiter bei "+NAMES[store.last]+" →"}
+})();
+}
+
+</script>
+</body>
+</html>
