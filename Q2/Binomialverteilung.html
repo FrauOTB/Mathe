@@ -283,7 +283,7 @@ function st1(){return `
   <p>Ein Multiple-Choice-Test: Zu jeder Frage gibt es vier Antworten, genau eine ist richtig. Wer keine Ahnung hat, kreuzt <b>rein zufällig</b> an. Probiere es aus.</p>
   <div class="task"><b>Frage:</b> Welche Aussage über den Mathematiker Jakob Bernoulli (1655–1705) stimmt?
     <div class="mc" id="mc">${MC_ANTW.map((a,i)=>`<div class="mcbox" data-i="${i}"><span class="x"></span><span>${String.fromCharCode(65+i)}) ${a}</span></div>`).join("")}</div>
-    <div class="row"><button class="btn" type="button" id="rate">Zufällig ankreuzen</button><button class="btn gold sm" type="button" id="rate100">100-mal raten</button><span class="big" id="mcres" aria-live="polite"></span></div>
+    <div class="row"><button class="btn" type="button" id="rate">Zufällig ankreuzen</button><button class="btn gold sm" type="button" id="rate100">100-mal raten</button><button class="btn ghost sm" type="button" id="rate0">Zurücksetzen</button><span class="big" id="mcres" aria-live="polite"></span></div>
     <div class="stats"><div class="stat"><small>Versuche</small><b id="mcn">${S.mcn}</b></div><div class="stat"><small>Treffer</small><b id="mch">${S.mch}</b></div><div class="stat"><small>rel. Häufigkeit Treffer</small><b id="mcr">${S.mcn?fmt(S.mch/S.mcn):"–"}</b></div></div>
   </div>
   <p>Uns interessiert nur: <b>richtig</b> oder <b>falsch</b>. Ein richtiges Kreuz nennen wir <b>Treffer</b> (kurz 1), ein falsches <b>Niete</b> (kurz 0). Ein Zufallsexperiment mit genau diesen zwei Ausgängen heißt <b>Bernoulli-Experiment</b>.</p>
@@ -302,6 +302,7 @@ function bind1(){
     document.getElementById("mcres").textContent=i===1?"Treffer (1)":"Niete (0)";};
   const upd=()=>{document.getElementById("mcn").textContent=S.mcn;document.getElementById("mch").textContent=S.mch;document.getElementById("mcr").textContent=S.mcn?fmt(S.mch/S.mcn):"–";save();};
   document.getElementById("rate").onclick=()=>{const i=Math.floor(Math.random()*4);S.mcn++;if(i===1)S.mch++;show(i);upd();};
+  document.getElementById("rate0").onclick=()=>{S.mcn=0;S.mch=0;document.querySelectorAll("#mc .mcbox").forEach(b=>{b.className="mcbox";b.querySelector(".x").textContent="";});document.getElementById("mcres").textContent="";upd();};
   document.getElementById("rate100").onclick=()=>{let i=0;for(let t=0;t<100;t++){i=Math.floor(Math.random()*4);S.mcn++;if(i===1)S.mch++;}show(i);upd();};
 }
 
@@ -315,7 +316,7 @@ function st2(){return `
   <div class="row" style="margin-top:8px">${[0,1,2,3].map(k=>`<button class="btn gold sm" type="button" data-k="${k}">alle Pfade mit X = ${k}</button>`).join("")}</div>
   <div class="calc" id="pinfo">Noch kein Pfad markiert.</div>
   <div class="task"><b>Simulation:</b> Den Test zufällig ausfüllen lassen.
-    <div class="row"><button class="btn" type="button" id="t1">1 Test</button><button class="btn gold sm" type="button" id="t1000">1000 Tests</button><span id="t1res" class="calc" style="margin:0"></span></div>
+    <div class="row"><button class="btn" type="button" id="t1">1 Test</button><button class="btn gold sm" type="button" id="t1000">1000 Tests</button><button class="btn ghost sm" type="button" id="t0">Zurücksetzen</button><span id="t1res" class="calc" style="margin:0"></span></div>
     <div class="tw" id="simtab"></div></div>
   ${frage("k1","Berechne mit der <b>Pfadregel</b> die Wahrscheinlichkeit P(1, 0, 1) für das Ergebnis Treffer, Niete, Treffer.")}
   ${after("k1",frage("k2","Wie viele Pfade gehören zum Ereignis „genau zwei Treffer“, also X = 2?"))}
@@ -350,6 +351,7 @@ function bind2(){
   const one=()=>{let s="";for(let i=0;i<3;i++)s+=Math.random()<0.25?"1":"0";return s;};
   document.getElementById("t1").onclick=()=>{const s=one(),k=[...s].filter(c=>c==="1").length;simCounts=simCounts||[0,0,0,0];simCounts[k]++;HL=[s];drawTree();
     document.getElementById("t1res").textContent=`Ergebnis (${s.split("").join(", ")}), also X = ${k}`;simTab();};
+  document.getElementById("t0").onclick=()=>{simCounts=null;HL=[];drawTree();document.getElementById("t1res").textContent="";document.getElementById("simtab").innerHTML="";};
   document.getElementById("t1000").onclick=()=>{simCounts=simCounts||[0,0,0,0];for(let i=0;i<1000;i++){const s=one();simCounts[[...s].filter(c=>c==="1").length]++;}simTab();};
 }
 
@@ -452,7 +454,7 @@ function st4(){const e=S.ex;nr=1;return `
       <div><label for="ex-a">von k = <span id="va">${e.a}</span></label><input type="range" id="ex-a" min="0" max="${e.n}" value="${e.a}"></div>
       <div><label for="ex-b">bis k = <span id="vb">${e.b}</span></label><input type="range" id="ex-b" min="0" max="${e.n}" value="${e.b}"></div>
     </div>
-    <div class="row" style="margin-top:6px"><button class="btn gold sm" type="button" data-pre="4,0.4,2,2">Klemmbaustein: n = 4, p = 0,4</button><button class="btn gold sm" type="button" data-pre="10,0.9,9,10">Murat: n = 10, p = 0,9</button><button class="btn gold sm" type="button" data-pre="20,0.25,0,20">Test mit 20 Fragen</button><button class="btn sm" type="button" id="exsim">500 Ketten simulieren</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn gold sm" type="button" data-pre="4,0.4,2,2">Klemmbaustein: n = 4, p = 0,4</button><button class="btn gold sm" type="button" data-pre="10,0.9,9,10">Murat: n = 10, p = 0,9</button><button class="btn gold sm" type="button" data-pre="20,0.25,0,20">Test mit 20 Fragen</button><button class="btn sm" type="button" id="exsim">500 Ketten simulieren</button><button class="btn ghost sm" type="button" id="exsim0">Simulation zurücksetzen</button></div>
     <div id="exdia"></div><div class="calc" id="excalc"></div>
     <p class="small muted">Rot: gewählter Bereich. Goldene Punkte: relative Häufigkeiten aus der Simulation.</p>
     ${frage("d1","Klemmbaustein: Er landet mit p = 0,4 in Fußlage und wird viermal geworfen. Berechne P(X = 2) = B<sub>4;0,4</sub>(2) von Hand und kontrolliere mit dem Diagramm.")}`)}
@@ -498,6 +500,7 @@ function bindEx(){
   N.oninput=()=>{S.ex.n=+N.value;exSim=null;sync();};P.oninput=()=>{S.ex.p=+P.value;exSim=null;sync();};
   A.oninput=()=>{S.ex.a=+A.value;if(S.ex.b<S.ex.a)S.ex.b=S.ex.a;sync();};Bb.oninput=()=>{S.ex.b=+Bb.value;if(S.ex.a>S.ex.b)S.ex.a=S.ex.b;sync();};
   app.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const [n,p,a,bb]=b.dataset.pre.split(",").map(Number);S.ex={n,p,a,b:bb};exSim=null;sync();});
+  document.getElementById("exsim0").onclick=()=>{exSim=null;drawEx();};
   document.getElementById("exsim").onclick=()=>{const {n,p}=S.ex,c=Array(n+1).fill(0);for(let i=0;i<500;i++){let k=0;for(let j=0;j<n;j++)if(Math.random()<p)k++;c[k]++;}exSim=c.map(v=>v/500);drawEx();};
   sync();
 }
