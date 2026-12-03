@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bernoulli-Ketten und Binomialverteilung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: Lernpfad im Stil der Reihe (Spieltisch, Stationen als Spielkarten)
+   IDEA: Multiple-Choice-Test, der zufällig angekreuzt wird – Treffer/Niete
+   PICTURE: Baumdiagramm, Pfade leuchten; Pascal-Dreieck; Balken der Verteilung
+   COLOUR/TYPE: grüner Filz, Gold, Rot wie in „Zufallsgrößen“
+   LAYOUT: eine Karte pro Station, Navigation oben, Tafelbild unter #sicherung */
+:root{
+  --felt:#14532d; --felt-2:#1b6a3b; --rail:#5a2e12; --gold:#d4a62a; --gold-soft:#fbf3dc;
+  --paper:#fffdf8; --ink:#1d2a24; --muted:#5d6b63; --line:#ddd6c6;
+  --red:#b3262e; --red-soft:#f9e3e4; --ok:#1f7a45; --ok-soft:#e0f2e7; --blue:#2f5d9e;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--felt)}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--f-body);min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.10),transparent 60%),
+    repeating-radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,var(--felt-2),var(--felt));
+  border-top:10px solid var(--rail);box-shadow:inset 0 3px 0 var(--gold);
+  padding:0 max(14px,env(safe-area-inset-left,0px)) 64px}
+.wrap{max-width:860px;margin:0 auto}
+body.tafel .wrap{max-width:1100px}
+header{padding-block:30px 6px;color:#fff;display:grid;gap:8px}
+.eyebrow{font:600 .76rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+h1{font:700 clamp(1.8rem,5.5vw,2.7rem)/1.08 var(--f-display);margin:0}
+.lead{margin:0;color:#d9eadf;font-size:1.04rem;max-width:64ch}
+h2{font:700 1.45rem/1.2 var(--f-display);margin:0 0 6px}
+h3{font:700 1.08rem/1.3 var(--f-display);margin:20px 0 6px}
+p{margin:8px 0}
+nav.stations{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav.stations button{font:600 .9rem var(--f-body);cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;
+  padding:6px 12px;border-radius:8px;display:flex;gap:6px;align-items:center}
+nav.stations button[aria-current="step"]{background:var(--paper);color:var(--ink);border-color:var(--gold)}
+nav.stations .t{font:.72rem var(--f-mono);opacity:.75}
+nav.stations .done::after{content:"✓";color:var(--gold);font-weight:700}
+.card{position:relative;background:var(--paper);border-radius:14px;padding:34px 30px 26px;margin-top:16px;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.35);border:1px solid #efe7d4}
+.card::before,.card::after{content:attr(data-suit);position:absolute;font:700 1.25rem/1 var(--f-display);color:var(--sc,var(--ink));opacity:.85}
+.card::before{top:10px;left:12px}
+.card::after{bottom:10px;right:12px;transform:rotate(180deg)}
+.card[data-suit="♥"],.card[data-suit="♦"]{--sc:var(--red)}
+.tag{display:inline-block;font:600 .72rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--felt);background:#e3f0e7;padding:3px 9px;border-radius:4px}
+.muted{color:var(--muted)} .small{font-size:.9rem}
+.btn{font:600 .98rem var(--f-body);cursor:pointer;border:2px solid var(--red);background:var(--red);color:#fff;padding:8px 18px;border-radius:999px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);line-height:1.3}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.gold{background:var(--gold-soft);color:var(--ink);border-color:var(--gold);box-shadow:none}
+.btn.sm{font-size:.88rem;padding:5px 13px}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,nav button:focus-visible,.opt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.row .spacer{flex:1}
+.task{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:#fff}
+.task .nr{font:700 .8rem var(--f-mono);color:var(--red);margin-right:6px}
+input.num{font:600 1.02rem var(--f-mono);padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:150px}
+input.num.cell{width:84px;text-align:center}
+input.num.tiny{width:58px;text-align:center;padding:5px 4px;font-size:.95rem}
+input.num.good{border-color:var(--ok);background:var(--ok-soft)}
+input.num.bad{border-color:var(--red);background:var(--red-soft)}
+textarea{width:100%;min-height:64px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);resize:vertical}
+.opts{display:grid;gap:8px;margin-top:10px;flex-basis:100%}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;background:#fff}
+.opt input{margin-top:4px;accent-color:var(--red)}
+.fb{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:.95rem;width:100%}
+.fb.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);border-left:4px solid var(--red)}
+.hidden{display:none!important}
+details{margin-top:8px} summary{cursor:pointer;color:var(--felt-2);font-weight:600}
+.merk{border-left:4px solid var(--gold);background:var(--gold-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0 4px}
+.merk b.h{font-family:var(--f-display);display:block;margin-bottom:2px}
+.merk ul{margin:4px 0;padding-left:20px}
+.formel{font:600 1.02rem var(--f-mono);background:#fff;border:1px dashed var(--gold);border-radius:6px;padding:6px 10px;display:inline-block;margin:4px 0}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px}
+.bk::before,.bk::after{font:300 2.1em/1 var(--f-body)}
+.bk::before{content:"("} .bk::after{content:")"}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.fr>i{font-style:normal;padding:1px 5px}.fr>i:first-child{border-bottom:1.6px solid currentColor}
+.fsteps{display:grid;gap:10px;margin-top:8px}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.fstep b.t{display:block;font-family:var(--f-display);margin-bottom:4px}
+.fline{font:600 1.1rem var(--f-body);margin:6px 0;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.fline .note{font:400 .88rem var(--f-body);color:var(--muted);margin-left:10px}
+.bk span{display:flex;flex-direction:column;line-height:1.05;text-align:center;font-size:.86em;padding:0 1px}
+table.vt{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums;background:#fff}
+table.vt th,table.vt td{border:1px solid var(--line);padding:5px 12px;text-align:center}
+table.vt th{background:#e3f0e7;font-weight:600;text-align:left}
+.tw{overflow-x:auto}
+svg.fig{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;display:block;margin-top:10px}
+svg.fig .leaf{cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat small{display:block;color:var(--muted);font-size:.8rem}
+.stat b{font:700 1.2rem var(--f-mono)}
+.big{font:700 1.6rem var(--f-display)}
+.mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.mcbox{border:2px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:.95rem;display:flex;gap:8px;align-items:flex-start}
+.mcbox .x{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-weight:700}
+.mcbox.hit{border-color:var(--ok);background:var(--ok-soft)}
+.mcbox.miss{border-color:var(--red);background:var(--red-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:600 .86rem var(--f-mono);padding:4px 8px;border-radius:6px;background:#efe7d4;border:1px solid transparent}
+.chip.on{background:var(--red);color:#fff}
+.pascal{display:grid;gap:5px;justify-items:center;margin:10px 0;overflow-x:auto}
+.prow{display:flex;gap:5px;align-items:center}
+.prow .n{font:.75rem var(--f-mono);color:var(--muted);width:44px;text-align:right;margin-right:4px}
+.pc{width:58px;text-align:center;font:600 .95rem var(--f-mono);padding:5px 0;border-radius:6px;background:#efe7d4}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 18px;margin-top:10px}
+.ctl label{font-weight:600;font-size:.95rem}
+input[type=range]{width:100%;accent-color:var(--red)}
+.calc{font:600 1rem var(--f-mono);background:var(--gold-soft);border-radius:8px;padding:8px 12px;margin-top:8px;overflow-x:auto}
+.c1{color:var(--blue)} .c2{color:var(--red)}
+.tafelbild{background:#25362d;color:#f4f1e6;border-radius:14px;padding:28px 34px;margin-top:16px;border:10px solid var(--rail);box-shadow:0 10px 28px rgba(0,0,0,.4);font-size:1.2rem}
+.tafelbild h2{color:var(--gold);font-size:1.9rem}
+.tafelbild .step{border-top:1px dashed rgba(255,255,255,.25);padding-top:12px;margin-top:14px}
+.tafelbild .formel{background:transparent;color:#fff;border-color:var(--gold);font-size:1.2rem}
+.tafelbild table.vt{background:transparent;color:#fff}
+.tafelbild table.vt th{background:rgba(255,255,255,.1)}
+.tafelbild table.vt th,.tafelbild table.vt td{border-color:rgba(255,255,255,.3)}
+.tafelbild .imp{color:#f1d98f;font-style:italic}
+.tafelbild svg.fig{max-width:620px}
+footer{margin-top:28px;font-size:.82rem;color:#cfe3d6}
+@media (max-width:560px){.card{padding:26px 16px 20px}.pc{width:40px;font-size:.8rem}.prow .n{width:30px}}
+@media (prefers-reduced-motion:no-preference){.card{animation:deal .28s ease-out}@keyframes deal{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">Q2 | Mathematik | Stochastik | Selbstlernphase ca. 40 Min.</span>
+  <h1>Raten im Multiple-Choice-Test</h1>
+  <p class="lead" id="lead">Ein Test, keine Ahnung, also wird geraten. Wie wahrscheinlich sind 0, 1, 2 oder alle Treffer? In vier Stationen kommst du von „Treffer oder Niete“ bis zur Binomialverteilung. Heft und Taschenrechner bereitlegen.</p>
+  <nav class="stations" id="nav" aria-label="Stationen"></nav>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer>Grundlage: Kernlehrplan Mathematik NRW, Q-Phase Stochastik: Bernoulli-Experimente, Binomialverteilung. Zum Lernpfad gehört das Arbeitsblatt „Bernoulli-Ketten und Binomialverteilung“.</footer>
+</div>
+
+<script>
+(function(){
+/* ---------- Hilfsfunktionen ---------- */
+const fmt=(v,d=2)=>(Math.round(v*10**d)/10**d).toFixed(d).replace(".",",").replace("-","−");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);};
+const B=(n,p,k)=>C(n,k)*p**k*(1-p)**(n-k);
+const fr=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const bk=(n,k)=>`<span class="bk" aria-label="${n} über ${k}"><span><i>${n}</i><i>${k}</i></span></span>`;
+function parseNum(raw){
+  let s=String(raw||"").trim().replace(/\s/g,"").replace(/[−–]/g,"-");
+  if(!s) return null;
+  let pct=false; if(s.endsWith("%")){pct=true;s=s.slice(0,-1);}
+  s=s.replace(/,/g,".");
+  let v=null;
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split("/").map(parseFloat); if(b!==0) v=a/b;}
+  else if(/^-?(\d+\.?\d*|\.\d+)$/.test(s)) v=parseFloat(s);
+  if(v===null||!isFinite(v)) return null;
+  return pct? v/100 : v;
+}
+
+/* ---------- Fragen ---------- */
+const QS={
+  a1:{l:0.25, ok:"Richtig: Eine von vier Antworten ist richtig, also p = 1/4 = 0,25.", no:"Wie viele der vier Antworten sind richtig?", lsg:"p = 1/4 = 0,25"},
+  a2:{l:0.75, ok:"Richtig: q = 1 − p = 1 − 1/4 = 3/4. Treffer und Niete zusammen ergeben immer 1.", no:"Die Wahrscheinlichkeit für eine Niete ist q = 1 − p.", lsg:"q = 1 − 0,25 = 0,75"},
+  a3:{l:1/6, tol:0.004, ok:"Richtig: p = 1/6 ≈ 0,167 und q = 5/6.", no:"Eine von sechs Augenzahlen ist ein Treffer.", lsg:"p = 1/6"},
+  a4:{mc:true, l:1, opts:["Münzwurf: Kopf oder Zahl","Würfeln und die Augenzahl 1, 2, …, 6 notieren","Würfeln: „Sechs“ oder „keine Sechs“","Elfmeter: Tor oder kein Tor"],
+      ok:"Richtig: Dieses Experiment hat sechs Ergebnisse. Erst wenn man festlegt, was ein Treffer ist (z. B. „gerade Zahl“), wird daraus ein Bernoulli-Experiment.", no:"Ein Bernoulli-Experiment hat genau zwei Ausgänge. Welches Experiment hat mehr?"},
+  k1:{l:3/64, tol:0.0006, ok:"Richtig: P(1, 0, 1) = p · q · p = 1/4 · 3/4 · 1/4 = (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 3/64 ≈ 0,047.", no:"Pfadregel: Multipliziere die Wahrscheinlichkeiten entlang des Pfades (1, 0, 1).", lsg:"P(1, 0, 1) = (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 3/64 ≈ 0,0469"},
+  k2:{l:3, tol:0, ok:"Richtig: (1,1,0), (1,0,1) und (0,1,1). Markiere sie mit dem Knopf „X = 2“.", no:"Klicke dich durch die Blätter oder nutze die Knöpfe unter dem Baum. Wo steht X = 2?", lsg:"3 Pfade"},
+  k3:{l:9/64, tol:0.0006, ok:"Richtig: Summenregel – P(X = 2) = P(1, 1, 0) + P(1, 0, 1) + P(0, 1, 1) = 3 · (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 3 · 3/64 = 9/64 ≈ 0,141.", no:"Jeder der drei Pfade hat die Wahrscheinlichkeit 3/64. Addiere sie.", lsg:"P(X = 2) = 3 · (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 9/64 ≈ 0,1406"},
+  k4:{mc:true, l:0, opts:["Jeder dieser Pfade enthält zweimal p und einmal q, nur in anderer Reihenfolge. Beim Multiplizieren ist die Reihenfolge egal.","Weil alle Pfade im Baum gleich wahrscheinlich sind.","Weil bei zwei Treffern immer zuerst zwei Treffer kommen.","Das ist Zufall und gilt nur hier für p = 1/4."],
+      ok:"Genau – deshalb muss man nur noch zählen, <b>wie viele</b> Pfade es gibt.", no:"Schau dir die Produkte der drei Pfade an: Welche Faktoren kommen jeweils vor?"},
+  c1:{l:6, tol:0, ok:"Richtig: (1,1,0,0), (1,0,1,0), (1,0,0,1), (0,1,1,0), (0,1,0,1), (0,0,1,1).", no:"Zwei der vier Würfe sind Treffer. Überlege systematisch: Wo kann der erste Treffer stehen, wo der zweite?", lsg:"6 Ergebnisse"},
+  c2:{l:10, tol:0, ok:"Richtig: In der Zeile n = 5 steht an der Stelle k = 3 die 10.", no:"Lies im Pascal-Dreieck die Zeile n = 5 ab und zähle k von 0 an.", lsg:"10"},
+  c3:{l:35, tol:0, ok:"Richtig: Im Zähler 3 Faktoren ab 7 abwärts, im Nenner 3 Faktoren ab 1 aufwärts: (7 · 6 · 5) / (1 · 2 · 3) = 210 / 6 = 35.", no:"k = 3: Im Zähler stehen 3 Faktoren, beginnend bei 7 abwärts. Im Nenner stehen 1 · 2 · 3.", lsg:"(7 · 6 · 5) / (1 · 2 · 3) = 210 / 6 = 35"},
+  c4:{mc:true, l:2, opts:["die Wahrscheinlichkeit für genau k Treffer","die Anzahl aller Pfade im Baumdiagramm","die Anzahl der Pfade mit genau k Treffern bei n Durchführungen","die Anzahl der Treffer bei n Durchführungen"],
+      ok:"Richtig. Alle Pfade zusammen sind 2<sup>n</sup> – das ist die Summe einer ganzen Zeile im Pascal-Dreieck.", no:"Der Binomialkoeffizient ist eine Anzahl, keine Wahrscheinlichkeit. Was wird gezählt?"},
+  d1:{l:0.3456, tol:0.0006, ok:"Richtig: P(X = 2) = 6 · (0,4)<sup>2</sup> · (0,6)<sup>2</sup> = 6 · 0,16 · 0,36 = 0,3456. In etwa 35 % aller Viererserien landet der Baustein genau zweimal in Fußlage.", no:"n = 4, p = 0,4, k = 2. Rechne P(X = 2) = Binomialkoeffizient · p<sup>2</sup> · q<sup>2</sup>.", lsg:"6 · 0,16 · 0,36 = 0,3456"},
+  d2:{l:0.7361, tol:0.0011, ok:"Richtig: P(X ≥ 9) = P(X = 9) + P(X = 10) = 10 · (0,9)<sup>9</sup> · (0,1)<sup>1</sup> + 1 · (0,9)<sup>10</sup> · (0,1)<sup>0</sup> ≈ 0,387 + 0,349 = 0,736.", no:"Höchstens einmal daneben heißt: 9 oder 10 Treffer. Berechne beide Wahrscheinlichkeiten und addiere.", lsg:"P(X = 9) + P(X = 10) ≈ 0,3874 + 0,3487 = 0,736"},
+  d3:{mc:true, l:3, opts:["immer in der Mitte bei k = n/2","immer bei k = 0","immer bei k = n","ungefähr bei k = n · p"],
+      ok:"Richtig: Der höchste Balken liegt bei oder direkt neben n · p. Bei n = 20, p = 0,3 also bei k = 6.", no:"Stelle n = 20 ein und verändere p. Wo wandert der höchste Balken hin?"},
+  d4:{mc:true, l:0, opts:["Die Summe aller Balkenhöhen ist immer 1.","Die Summe aller Balkenhöhen ist n.","Alle Balken sind gleich hoch, wenn p = 0,5 ist.","Für p = 0,5 ist die Verteilung schief."],
+      ok:"Richtig: Es tritt immer genau eine Trefferzahl von 0 bis n ein – die Wahrscheinlichkeiten ergeben zusammen 1.", no:"Lies die Anzeige „Summe aller Balken“ unter dem Diagramm ab."}
+};
+const PASCAL_GAPS=[[4,2],[5,2],[5,3],[6,1],[6,3],[7,2]];
+const B3=[27/64,27/64,9/64,1/64];
+
+const STATIONS=[
+  {suit:"♠", kurz:"Treffer oder Niete", min:6, qs:["a1","a2","a3","a4"], render:st1},
+  {suit:"♥", kurz:"Bernoulli-Kette", min:10, qs:["k1","k2","k3","k4"], render:st2},
+  {suit:"♦", kurz:"Binomialkoeffizient", min:10, qs:["c1","pascal","c2","c3","c4"], render:st3},
+  {suit:"♣", kurz:"Binomialverteilung", min:12, qs:["b3","d1","d2","d3","d4"], render:st4},
+  {suit:"★", kurz:"Für die Sicherung", min:0, qs:[], render:st5}
+];
+
+/* ---------- Zustand ---------- */
+const KEY="binomial-q2-v1";
+let S={st:0, ok:{}, tries:{}, notes:{}, mcn:0, mch:0, ex:{n:10,p:0.3,a:3,b:3}, tafel:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s) S=Object.assign(S,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let HL=[], simCounts=null, chipK=null, exSim=null;
+const app=document.getElementById("app");
+
+/* ---------- Bausteine ---------- */
+let nr=0;
+function frage(id,text,einheit){
+  const q=QS[id]; nr++;
+  const done=S.ok[id];
+  let inp;
+  if(q.mc) inp=`<div class="opts" role="radiogroup">${q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="${id}" value="${j}" ${done&&j===q.l?"checked":""}><span>${o}</span></label>`).join("")}</div>`;
+  else inp=`<input class="num" id="in-${id}" inputmode="decimal" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis">${einheit?` <span class="muted">${einheit}</span>`:""}`;
+  const fb=done?`<div class="fb ok">${S.ok[id]==="lsg"&&q.lsg?"Lösung: "+q.lsg:q.ok}</div>`:"";
+  return `<div class="task" id="t-${id}"><div><span class="nr">${nr}</span>${text}</div>
+    <div class="row" style="margin-top:8px">${inp}<button class="btn sm" type="button" data-check="${id}">Prüfen</button>
+    <button class="btn sm ghost ${(S.tries[id]||0)>=2&&!done&&q.lsg?"":"hidden"}" type="button" data-lsg="${id}">Lösung zeigen</button></div>
+    <div id="fb-${id}">${fb}</div></div>`;
+}
+function after(id,html){return `<div class="after ${S.ok[id]?"":"hidden"}" data-after="${id}">${html}</div>`;}
+function stationDone(i){return STATIONS[i].qs.length>0&&STATIONS[i].qs.every(q=>S.ok[q]);}
+
+/* Stabdiagramm einer Binomialverteilung (SVG mit viewBox) */
+function barSVG(n,p,o={}){
+  const W=640,H=o.h||280,L=50,R=14,T=24,Bm=38;
+  const ps=o.ps||Array.from({length:n+1},(_,k)=>B(n,p,k));
+  const known=ps.filter(v=>v!=null);
+  const top=o.ymax||Math.max(0.1,Math.ceil((Math.max(...known,0.05)*1.15)*20)/20);
+  const X=k=>L+(k+0.5)*(W-L-R)/(n+1), Y=v=>T+(1-v/top)*(H-T-Bm), bw=Math.max(3,Math.min(44,(W-L-R)/(n+1)*0.62));
+  let s="";
+  const steps=top<=0.2?4:top<=0.5?5:5;
+  for(let i=0;i<=steps;i++){const v=top*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece5d4"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5d6b63">${fmt(v,top<0.3?2:1)}</text>`;}
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1d2a24"/>`;
+  const every=n<=20?1:n<=40?5:10;
+  ps.forEach((v,k)=>{
+    const hl=o.a!=null&&k>=o.a&&k<=o.b;
+    if(v==null){s+=`<rect x="${X(k)-bw/2}" y="${Y(top*0.4)}" width="${bw}" height="${Y(0)-Y(top*0.4)}" fill="none" stroke="#9aa39d" stroke-dasharray="4 3"/><text x="${X(k)}" y="${Y(top*0.4)-6}" text-anchor="middle" font-size="12" fill="#9aa39d">?</text>`;}
+    else{s+=`<rect x="${X(k)-bw/2}" y="${Y(v)}" width="${bw}" height="${Math.max(0,Y(0)-Y(v))}" fill="${hl?"#b3262e":"#1b6a3b"}" rx="2"/>`;
+      if(o.labels) s+=`<text x="${X(k)}" y="${Y(v)-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#1d2a24">${o.labels[k]}</text>`;}
+    if(o.sim&&o.sim[k]!=null){s+=`<circle cx="${X(k)}" cy="${Y(Math.min(top,o.sim[k]))}" r="${Math.min(6,bw/2+1)}" fill="#d4a62a" stroke="#5a2e12" stroke-width="1.5"/>`;}
+    if(k%every===0) s+=`<text x="${X(k)}" y="${Y(0)+16}" text-anchor="middle" font-size="11" fill="#1d2a24" font-weight="${hl?700:400}">${k}</text>`;
+  });
+  s+=`<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="11" fill="#5d6b63">k (Anzahl der Treffer)</text><text x="4" y="14" font-size="11" fill="#5d6b63">P(X = k)</text>`;
+  if(o.title) s+=`<text x="${W-R}" y="14" text-anchor="end" font-size="13" font-weight="700" font-family="Bricolage Grotesque,sans-serif" fill="#1d2a24">${o.title}</text>`;
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Stabdiagramm der Binomialverteilung mit n = ${n}">${s}</svg>`;
+}
+
+/* Baumdiagramm einer Bernoulli-Kette der Länge 3 */
+function treeSVG(hl){
+  const W=600,H=300,n=3;
+  const xOf=s=>{if(s.length===n)return 40+parseInt(s,2)*74; return (xOf(s+"0")+xOf(s+"1"))/2;};
+  const yOf=s=>28+s.length*72;
+  const on=s=>hl.some(l=>l.startsWith(s));
+  let edges="",nodes="";
+  const walk=s=>{
+    if(s.length<n){["0","1"].forEach(b=>{const t=s+b,x1=xOf(s),y1=yOf(s),x2=xOf(t),y2=yOf(t),act=on(t);
+      edges+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${act?"#b3262e":"#9aa39d"}" stroke-width="${act?4:1.6}"/>
+        <text x="${(x1+x2)/2+(b==="0"?-12:12)}" y="${(y1+y2)/2}" text-anchor="middle" font-size="14" font-style="italic" fill="${b==="1"?"#b3262e":"#2f5d9e"}">${b==="1"?"p":"q"}</text>`;walk(t);});}
+    if(s.length){const leaf=s.length===n,act=on(s);
+      nodes+=`<g ${leaf?`class="leaf" data-leaf="${s}" tabindex="0" role="button" aria-label="Pfad ${s.split("").join(",")}"`:""}><circle cx="${xOf(s)}" cy="${yOf(s)}" r="13" fill="${act?"#fff3f3":"#fff"}" stroke="${act?"#b3262e":"#1d2a24"}" stroke-width="${act?2.5:1.4}"/>
+        <text x="${xOf(s)}" y="${yOf(s)+5}" text-anchor="middle" font-size="14" font-weight="600" font-family="JetBrains Mono,monospace">${s.slice(-1)}</text></g>`;
+      if(leaf){const k=[...s].filter(c=>c==="1").length;nodes+=`<text x="${xOf(s)}" y="${yOf(s)+34}" text-anchor="middle" font-size="12.5" font-weight="${act?700:400}" fill="${act?"#b3262e":"#1d2a24"}">X=${k}</text>`;}}
+    else nodes+=`<circle cx="${xOf(s)}" cy="${yOf(s)}" r="5" fill="#1d2a24"/>`;
+  };
+  walk("");
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Baumdiagramm einer Bernoulli-Kette der Länge 3, 0 = Niete mit q, 1 = Treffer mit p">
+    <text x="${W-10}" y="18" text-anchor="end" font-size="12" fill="#5d6b63">0 = Niete (q = 3/4)   |   1 = Treffer (p = 1/4)</text>${edges}${nodes}</svg>`;
+}
+
+/* ---------- Station 1 ---------- */
+const MC_ANTW=["Bernoulli war ein Brite.","Jakob Bernoulli lebte in Basel.","Bernoulli erfand das Würfeln.","Bernoulli war Maler."];
+function st1(){return `
+  <span class="tag">Station 1 – ca. 6 Minuten</span>
+  <h2>Treffer oder Niete?</h2>
+  <p>Ein Multiple-Choice-Test: Zu jeder Frage gibt es vier Antworten, genau eine ist richtig. Wer keine Ahnung hat, kreuzt <b>rein zufällig</b> an. Probiere es aus.</p>
+  <div class="task"><b>Frage:</b> Welche Aussage über den Mathematiker Jakob Bernoulli (1655–1705) stimmt?
+    <div class="mc" id="mc">${MC_ANTW.map((a,i)=>`<div class="mcbox" data-i="${i}"><span class="x"></span><span>${String.fromCharCode(65+i)}) ${a}</span></div>`).join("")}</div>
+    <div class="row"><button class="btn" type="button" id="rate">Zufällig ankreuzen</button><button class="btn gold sm" type="button" id="rate100">100-mal raten</button><span class="big" id="mcres" aria-live="polite"></span></div>
+    <div class="stats"><div class="stat"><small>Versuche</small><b id="mcn">${S.mcn}</b></div><div class="stat"><small>Treffer</small><b id="mch">${S.mch}</b></div><div class="stat"><small>rel. Häufigkeit Treffer</small><b id="mcr">${S.mcn?fmt(S.mch/S.mcn):"–"}</b></div></div>
+  </div>
+  <p>Uns interessiert nur: <b>richtig</b> oder <b>falsch</b>. Ein richtiges Kreuz nennen wir <b>Treffer</b> (kurz 1), ein falsches <b>Niete</b> (kurz 0). Ein Zufallsexperiment mit genau diesen zwei Ausgängen heißt <b>Bernoulli-Experiment</b>.</p>
+  ${frage("a1","Mit welcher Wahrscheinlichkeit <b>p</b> erzielt man beim Raten einen Treffer? (Bruch oder Dezimalzahl)")}
+  ${after("a1",frage("a2","Mit welcher Wahrscheinlichkeit <b>q</b> erhält man eine Niete?"))}
+  ${after("a2",frage("a3","Beim Würfeln gilt nur die Sechs als Treffer. Wie groß ist p?"))}
+  ${after("a3",frage("a4","Welches Zufallsexperiment ist <b>kein</b> Bernoulli-Experiment?"))}
+  ${after("a4",`<div class="merk"><b class="h">Merke: Bernoulli-Experiment</b>
+    <ul><li>Ein Zufallsexperiment mit genau zwei Ausgängen heißt <b>Bernoulli-Experiment</b>. Die Ausgänge heißen <b>Treffer</b> (1) und <b>Niete</b> (0).</li>
+    <li><b>p</b> ist die Trefferwahrscheinlichkeit, <b>q = 1 − p</b> die Wahrscheinlichkeit für eine Niete.</li>
+    <li>Was ein „Treffer“ ist, legt man selbst fest. Ein Treffer muss nichts Gutes sein (z. B. „Bauteil defekt“).</li></ul></div>`)}
+`;}
+function bind1(){
+  const show=(i)=>{document.querySelectorAll("#mc .mcbox").forEach(b=>{b.className="mcbox";b.querySelector(".x").textContent="";});
+    const b=document.querySelector(`#mc [data-i="${i}"]`);b.querySelector(".x").textContent="✗";b.classList.add(i===1?"hit":"miss");
+    document.getElementById("mcres").textContent=i===1?"Treffer (1)":"Niete (0)";};
+  const upd=()=>{document.getElementById("mcn").textContent=S.mcn;document.getElementById("mch").textContent=S.mch;document.getElementById("mcr").textContent=S.mcn?fmt(S.mch/S.mcn):"–";save();};
+  document.getElementById("rate").onclick=()=>{const i=Math.floor(Math.random()*4);S.mcn++;if(i===1)S.mch++;show(i);upd();};
+  document.getElementById("rate100").onclick=()=>{let i=0;for(let t=0;t<100;t++){i=Math.floor(Math.random()*4);S.mcn++;if(i===1)S.mch++;}show(i);upd();};
+}
+
+/* ---------- Station 2 ---------- */
+function st2(){return `
+  <span class="tag">Station 2 – ca. 10 Minuten</span>
+  <h2>Drei Fragen geraten: die Bernoulli-Kette</h2>
+  <p>Jetzt hat der Test <b>drei</b> Fragen, alle werden zufällig angekreuzt. Das Bernoulli-Experiment wird dreimal <b>unabhängig</b> wiederholt, p bleibt immer 1/4. So entsteht eine <b>Bernoulli-Kette der Länge 3</b>. Die Zufallsgröße X zählt die Treffer.</p>
+  <p class="small muted">Klicke auf ein Blatt (unterste Reihe), um einen Pfad zu markieren, oder markiere alle Pfade mit gleicher Trefferzahl.</p>
+  <div id="tree">${treeSVG(HL)}</div>
+  <div class="row" style="margin-top:8px">${[0,1,2,3].map(k=>`<button class="btn gold sm" type="button" data-k="${k}">alle Pfade mit X = ${k}</button>`).join("")}</div>
+  <div class="calc" id="pinfo">Noch kein Pfad markiert.</div>
+  <div class="task"><b>Simulation:</b> Den Test zufällig ausfüllen lassen.
+    <div class="row"><button class="btn" type="button" id="t1">1 Test</button><button class="btn gold sm" type="button" id="t1000">1000 Tests</button><span id="t1res" class="calc" style="margin:0"></span></div>
+    <div class="tw" id="simtab"></div></div>
+  ${frage("k1","Berechne mit der <b>Pfadregel</b> die Wahrscheinlichkeit P(1, 0, 1) für das Ergebnis Treffer, Niete, Treffer.")}
+  ${after("k1",frage("k2","Wie viele Pfade gehören zum Ereignis „genau zwei Treffer“, also X = 2?"))}
+  ${after("k2",frage("k3","Berechne P(X = 2).")+`<details><summary>Hilfe</summary><p>Alle Pfade mit X = 2 haben dieselbe Wahrscheinlichkeit. Summenregel: Wahrscheinlichkeiten der Pfade addieren.</p></details>`)}
+  ${after("k3",frage("k4","Warum haben alle Pfade mit zwei Treffern dieselbe Wahrscheinlichkeit?"))}
+  ${after("k4",`<div class="merk"><b class="h">Merke: Bernoulli-Kette und Pfadregel</b>
+    <ul><li>Wird ein Bernoulli-Experiment <b>n-mal unabhängig</b> wiederholt und bleibt die Trefferwahrscheinlichkeit p dabei <b>gleich</b>, spricht man von einer <b>Bernoulli-Kette der Länge n</b>.</li>
+    <li><b>Pfadregel:</b> Die Wahrscheinlichkeit eines Pfades ist das Produkt der Wahrscheinlichkeiten entlang des Pfades, z. B. P(1, 0, 1) = p · q · p = (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 3/64. <b>Summenregel:</b> Die Wahrscheinlichkeit eines Ereignisses ist die Summe seiner Pfadwahrscheinlichkeiten.</li>
+    <li>Jeder Pfad mit k Treffern und n − k Nieten hat die Wahrscheinlichkeit <span class="formel">p<sup>k</sup> · q<sup>n−k</sup></span></li></ul>
+    <p class="small">Offene Frage: Wie zählt man die Pfade, wenn der Baum zu groß zum Zeichnen wird? → Station 3</p></div>`)}
+`;}
+function pathInfo(){
+  const el=document.getElementById("pinfo"); if(!el)return;
+  if(!HL.length){el.textContent="Noch kein Pfad markiert.";return;}
+  const one=s=>{const k=[...s].filter(c=>c==="1").length;return {k,txt:`P(${s.split("").join(", ")}) = ${[...s].map(c=>c==="1"?"p":"q").join(" · ")} = ${[...s].map(c=>c==="1"?"1/4":"3/4").join(" · ")} = (1/4)<sup>${k}</sup> · (3/4)<sup>${3-k}</sup> = ${3**(3-k)}/64`};};
+  if(HL.length===1){el.innerHTML=one(HL[0]).txt;return;}
+  const k=one(HL[0]).k;
+  el.innerHTML=HL.map(s=>one(s).txt).join("<br>")+`<br><b>P(X = ${k}) = ${HL.length} · (1/4)<sup>${k}</sup> · (3/4)<sup>${3-k}</sup> = ${HL.length} · ${3**(3-k)}/64 = ${HL.length*3**(3-k)}/64 ≈ ${fmt(HL.length*3**(3-k)/64,4)}</b> &nbsp;(${HL.length} Pfad${HL.length>1?"e":""} mit X = ${k})`;
+}
+function drawTree(){const t=document.getElementById("tree");if(!t)return;t.innerHTML=treeSVG(HL);pathInfo();
+  t.querySelectorAll("[data-leaf]").forEach(g=>{const f=()=>{HL=[g.dataset.leaf];drawTree();};g.onclick=f;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}};});}
+function simTab(){
+  const el=document.getElementById("simtab");if(!el||!simCounts)return;const N=simCounts.reduce((a,c)=>a+c,0);
+  el.innerHTML=`<table class="vt"><tr><th>Trefferzahl k</th>${[0,1,2,3].map(k=>`<td>${k}</td>`).join("")}</tr>
+    <tr><th>absolute Häufigkeit</th>${simCounts.map(c=>`<td>${c}</td>`).join("")}</tr>
+    <tr><th>relative Häufigkeit</th>${simCounts.map(c=>`<td>${fmt(c/N,3)}</td>`).join("")}</tr>
+    ${S.ok.k3?`<tr><th>P(X = k)</th>${B3.map(v=>`<td>${fmt(v,3)}</td>`).join("")}</tr>`:""}</table><span class="small muted">${N} Tests simuliert${S.ok.k3?"":" – die Wahrscheinlichkeiten erscheinen hier, sobald du P(X = 2) berechnet hast."}</span>`;
+}
+function bind2(){
+  drawTree(); simTab();
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;HL=["000","001","010","011","100","101","110","111"].filter(s=>[...s].filter(c=>c==="1").length===k);drawTree();});
+  const one=()=>{let s="";for(let i=0;i<3;i++)s+=Math.random()<0.25?"1":"0";return s;};
+  document.getElementById("t1").onclick=()=>{const s=one(),k=[...s].filter(c=>c==="1").length;simCounts=simCounts||[0,0,0,0];simCounts[k]++;HL=[s];drawTree();
+    document.getElementById("t1res").textContent=`Ergebnis (${s.split("").join(", ")}), also X = ${k}`;simTab();};
+  document.getElementById("t1000").onclick=()=>{simCounts=simCounts||[0,0,0,0];for(let i=0;i<1000;i++){const s=one();simCounts[[...s].filter(c=>c==="1").length]++;}simTab();};
+}
+
+/* ---------- Station 3 ---------- */
+function seqs(n){return Array.from({length:2**n},(_,i)=>i.toString(2).padStart(n,"0"));}
+function st3(){return `
+  <span class="tag">Station 3 – ca. 10 Minuten</span>
+  <h2>Wie viele Pfade? Der Binomialkoeffizient</h2>
+  <p>Ein flacher Klemmbaustein wird <b>viermal</b> geworfen. Landet er in <b>Fußlage</b>, ist das ein Treffer (1). Der Baum hätte schon 16 Pfade – zu groß zum Zeichnen. Wir zählen geschickter.</p>
+  ${frage("c1","Schreibe im Heft alle Ergebnisse mit genau zwei Treffern auf, z. B. (1,1,0,0). Wie viele sind es?")}
+  ${after("c1",`<p>Hier sind alle 16 Ergebnisse. Markiere die mit k Treffern:</p>
+    <div class="row" style="margin-top:4px">${[0,1,2,3,4].map(k=>`<button class="btn gold sm ${chipK===k?"on":""}" type="button" data-ck="${k}">k = ${k}</button>`).join("")}</div>
+    <div class="chips" id="chips"></div><div class="calc" id="chipinfo">Wähle k.</div>
+    <p>Die Anzahl der Pfade mit genau k Treffern bei n Durchführungen heißt <b>Binomialkoeffizient</b> ${bk("n","k")}, gelesen „n über k“. Also ist ${bk(4,2)} = 6.</p>
+    <h3>Das Pascal-Dreieck</h3>
+    <p>Schreibt man die Anzahlen für n = 0, 1, 2, … untereinander, entsteht das <b>Pascal-Dreieck</b>. Jede Zahl ist die Summe der beiden Zahlen schräg darüber. Ergänze die Lücken.</p>
+    <div class="pascal" id="pascal">${pascalHTML()}</div>
+    <div class="row" style="justify-content:center;margin-top:0"><button class="btn sm" type="button" id="pcheck">Prüfen</button><button class="btn sm ghost ${(S.tries.pascal||0)>=2&&!S.ok.pascal?"":"hidden"}" type="button" id="plsg">Lösung zeigen</button></div>
+    <div id="fb-pascal">${S.ok.pascal?`<div class="fb ok">Richtig! In der Zeile n steht an der Stelle k (Zählung ab 0) die Zahl ${bk("n","k")}.</div>`:""}</div>
+    <details><summary>Warum klappt die Additionsregel?</summary><p>Ein Pfad mit k Treffern nach n Würfen endet entweder mit einem Treffer (dann hatte er vorher k − 1 Treffer in n − 1 Würfen) oder mit einer Niete (dann hatte er vorher schon k Treffer). Daher ${bk("n","k")} = ${bk("n−1","k−1")} + ${bk("n−1","k")}.</p></details>`)}
+  ${after("pascal",frage("c2",`Bestimme ${bk(5,3)} mithilfe des Pascal-Dreiecks.`))}
+  ${after("c2",`<h3>Die Formel für den Binomialkoeffizienten</h3>
+    <p>Für große n wird das Pascal-Dreieck zu lang. Dann hilft eine Formel – Schritt für Schritt:</p>
+    <div class="fsteps">
+    <div class="fstep"><b class="t">Schritt 1: Fakultät</b>
+      <p>n! (gelesen „n Fakultät“) ist das Produkt aller natürlichen Zahlen von 1 bis n:</p>
+      <div class="fline">n! = 1 · 2 · 3 · … · n</div>
+      <div class="fline">3! = 1 · 2 · 3 = 6 &nbsp;&nbsp; 4! = 1 · 2 · 3 · 4 = 24 &nbsp;&nbsp; 5! = 1 · 2 · 3 · 4 · 5 = 120</div>
+      <p class="small muted">Festlegung: 0! = 1 und 1! = 1.</p></div>
+    <div class="fstep"><b class="t">Schritt 2: Allgemeine Formel</b>
+      <div class="fline">${bk("n","k")} = ${fr("n!","k! · (n − k)!")}</div>
+      <p>Ausführlich am Beispiel n = 5, k = 3:</p>
+      <div class="fline">${bk(5,3)} = ${fr("5!","3! · 2!")} = ${fr("1 · 2 · 3 · 4 · 5","(1 · 2 · 3) · (1 · 2)")} = ${fr("4 · 5","1 · 2")} = ${fr("20","2")} = 10 <span class="note">Der Faktor 1 · 2 · 3 kürzt sich weg.</span></div></div>
+    <div class="fstep"><b class="t">Schritt 3: Vereinfachte (gekürzte) Formel – so rechnet man meistens</b>
+      <div class="fline">${bk("n","k")} = ${fr("n · (n − 1) · … · (n − k + 1)","1 · 2 · … · k")}</div>
+      <p><b>Regel:</b> Im <b>Zähler</b> stehen <b>k Faktoren</b>, beginnend bei n und dann abwärts. Im <b>Nenner</b> stehen <b>k Faktoren</b>, beginnend bei 1 und dann aufwärts.</p>
+      <div class="fline">${bk(4,2)} = ${fr("4 · 3","1 · 2")} = ${fr("12","2")} = 6 <span class="note">k = 2: je 2 Faktoren</span></div>
+      <div class="fline">${bk(5,3)} = ${fr("5 · 4 · 3","1 · 2 · 3")} = ${fr("60","6")} = 10 <span class="note">k = 3: je 3 Faktoren</span></div></div>
+    <div class="fstep"><b class="t">Schritt 4: Abkürzungen und Sonderfälle</b>
+      <div class="fline">${bk("n","k")} = ${bk("n","n − k")} <span class="note">Symmetrie: Treffer und Nieten tauschen. Rechne mit der kleineren Zahl.</span></div>
+      <div class="fline">${bk(10,9)} = ${bk(10,1)} = ${fr("10","1")} = 10</div>
+      <div class="fline">${bk("n",0)} = ${bk("n","n")} = 1 &nbsp;&nbsp; ${bk("n",1)} = ${bk("n","n − 1")} = n</div>
+      <p class="small muted">TI-Nspire: nCr(n,k), z. B. nCr(5,3) = 10.</p></div>
+    </div>
+    ${frage("c3",`Berechne ${bk(7,3)} mit der vereinfachten Formel.`)}`)}
+  ${after("c3",frage("c4",`${bk("n","k")} gibt an …`))}
+  ${after("c4",`<div class="merk"><b class="h">Merke: Binomialkoeffizient</b>
+    <ul><li>${bk("n","k")} („n über k“) ist die <b>Anzahl der Pfade mit genau k Treffern</b> in einer Bernoulli-Kette der Länge n.</li>
+    <li>Es gilt ${bk("n",0)} = ${bk("n","n")} = 1 (nur ein Pfad ohne bzw. nur mit Treffern) und ${bk("n","k")} = ${bk("n","n−k")}.</li>
+    <li>Berechnen mit dem Pascal-Dreieck, dem TI-Nspire (<b>nCr(n,k)</b>) oder der Formel:</li></ul>
+    <div class="fline" style="margin-left:20px">${bk("n","k")} = ${fr("n!","k! · (n − k)!")} = ${fr("n · (n − 1) · … · (n − k + 1)","1 · 2 · … · k")} <span class="note">je k Faktoren oben und unten</span></div></div>`)}
+`;}
+function pascalHTML(){
+  let h="";for(let n=0;n<=7;n++){h+=`<div class="prow"><span class="n">n = ${n}</span>`;
+    for(let k=0;k<=n;k++){const gap=PASCAL_GAPS.some(g=>g[0]===n&&g[1]===k);
+      h+=gap&&!S.ok.pascal?`<input class="num tiny" id="pg-${n}-${k}" inputmode="numeric" aria-label="Zeile ${n}, Stelle ${k}">`:`<span class="pc" title="${n} über ${k}">${C(n,k)}</span>`;}
+    h+=`</div>`;}
+  return h;
+}
+function bind3(){
+  const chips=()=>{const el=document.getElementById("chips");if(!el)return;
+    el.innerHTML=seqs(4).map(s=>{const k=[...s].filter(c=>c==="1").length;return `<span class="chip ${k===chipK?"on":""}">(${s.split("").join(",")})</span>`;}).join("");
+    const info=document.getElementById("chipinfo");if(chipK!=null)info.innerHTML=`k = ${chipK}: ${C(4,chipK)} Ergebnisse, also ${bk(4,chipK)} = ${C(4,chipK)}`;};
+  app.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{chipK=+b.dataset.ck;app.querySelectorAll("[data-ck]").forEach(x=>x.classList.toggle("on",+x.dataset.ck===chipK));chips();});
+  chips();
+  const pc=document.getElementById("pcheck");
+  if(pc){const check=(lsg)=>{let all=true;
+      PASCAL_GAPS.forEach(([n,k])=>{const inp=document.getElementById(`pg-${n}-${k}`);if(!inp)return;
+        if(lsg)inp.value=C(n,k);const v=parseNum(inp.value),ok=v===C(n,k);if(!ok)all=false;
+        inp.classList.toggle("good",ok);inp.classList.toggle("bad",!ok&&v!==null);});
+      const fb=document.getElementById("fb-pascal");
+      if(all){S.ok.pascal=lsg?"lsg":true;fb.innerHTML=`<div class="fb ok">Richtig! In der Zeile n steht an der Stelle k (Zählung ab 0) die Zahl ${bk("n","k")}.</div>`;document.getElementById("plsg").classList.add("hidden");}
+      else{S.tries.pascal=(S.tries.pascal||0)+1;fb.innerHTML=`<div class="fb no">Noch nicht alles richtig. Addiere die beiden Zahlen schräg über der Lücke.</div>`;if(S.tries.pascal>=2)document.getElementById("plsg").classList.remove("hidden");}
+      save();reveal();};
+    pc.onclick=()=>check(false);document.getElementById("plsg").onclick=()=>check(true);}
+}
+
+/* ---------- Station 4 ---------- */
+function st4(){const e=S.ex;nr=1;return `
+  <span class="tag">Station 4 – ca. 12 Minuten</span>
+  <h2>Alles zusammen: die Binomialverteilung</h2>
+  <p>Für P(X = k) braucht man nur zwei Dinge: <span class="c1"><b>wie viele</b> Pfade</span> es mit k Treffern gibt und <span class="c2"><b>wie wahrscheinlich</b> ein solcher Pfad</span> ist.</p>
+  <div class="merk" style="background:#fff"><span class="formel" style="font-size:1.15rem">P(X = k) = <span class="c1">${bk("n","k")}</span> · <span class="c2">p<sup>k</sup> · q<sup>n−k</sup></span></span>
+    <p class="small"><span class="c1">Anzahl der Pfade mit k Treffern</span> mal <span class="c2">Wahrscheinlichkeit eines solchen Pfades</span></p></div>
+  <div class="task" id="t-b3"><div><span class="nr">1</span>Zurück zum Test mit 3 Fragen (n = 3, p = 1/4). Berechne alle Werte der Wahrscheinlichkeitsverteilung (Bruch oder Dezimalzahl). Das Diagramm wächst mit.</div>
+    <div class="tw"><table class="vt"><tr><th>k</th>${[0,1,2,3].map(k=>`<td>${k}</td>`).join("")}</tr>
+      <tr><th>Zahl der Pfade</th>${[0,1,2,3].map(k=>`<td>${bk(3,k)} = ${C(3,k)}</td>`).join("")}</tr>
+      <tr><th>P(X = k)</th>${[0,1,2,3].map(k=>`<td><input class="num cell" id="b3-${k}" inputmode="decimal" autocomplete="off" aria-label="P(X = ${k})"></td>`).join("")}</tr></table></div>
+    <div id="b3dia">${barSVG(3,0.25,{ps:[null,null,null,null],ymax:0.5,h:220,title:"B₃;₀,₂₅"})}</div>
+    <div class="row"><button class="btn sm" type="button" id="b3check">Prüfen</button><button class="btn sm ghost ${(S.tries.b3||0)>=2&&!S.ok.b3?"":"hidden"}" type="button" id="b3lsg">Lösung zeigen</button></div>
+    <div id="fb-b3">${S.ok.b3?`<div class="fb ok">Richtig: 27/64, 27/64, 9/64, 1/64. Probe: Die Summe ist 64/64 = 1.</div>`:""}</div></div>
+  ${after("b3",`<div class="merk"><b class="h">Merke: Binomialverteilung</b>
+    <p>Die zu einer Bernoulli-Kette der Länge n mit Trefferwahrscheinlichkeit p gehörende Wahrscheinlichkeitsverteilung der Trefferzahl X heißt <b>Binomialverteilung B<sub>n;p</sub></b>:</p>
+    <span class="formel">P(X = k) = B<sub>n;p</sub>(k) = ${bk("n","k")} · p<sup>k</sup> · q<sup>n−k</sup>, &nbsp; k = 0, 1, …, n</span>
+    <p class="small">TI-Nspire: <b>binomPdf(n,p,k)</b> für genau k Treffer, <b>binomCdf(n,p,a,b)</b> für a bis b Treffer.</p></div>
+    <h3>Binomialverteilungen erkunden</h3>
+    <div class="ctl">
+      <div><label for="ex-n">n = <span id="vn">${e.n}</span></label><input type="range" id="ex-n" min="1" max="40" value="${e.n}"></div>
+      <div><label for="ex-p">p = <span id="vp">${fmt(e.p)}</span></label><input type="range" id="ex-p" min="0.01" max="0.99" step="0.01" value="${e.p}"></div>
+      <div><label for="ex-a">von k = <span id="va">${e.a}</span></label><input type="range" id="ex-a" min="0" max="${e.n}" value="${e.a}"></div>
+      <div><label for="ex-b">bis k = <span id="vb">${e.b}</span></label><input type="range" id="ex-b" min="0" max="${e.n}" value="${e.b}"></div>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="btn gold sm" type="button" data-pre="4,0.4,2,2">Klemmbaustein: n = 4, p = 0,4</button><button class="btn gold sm" type="button" data-pre="10,0.9,9,10">Murat: n = 10, p = 0,9</button><button class="btn gold sm" type="button" data-pre="20,0.25,0,20">Test mit 20 Fragen</button><button class="btn sm" type="button" id="exsim">500 Ketten simulieren</button></div>
+    <div id="exdia"></div><div class="calc" id="excalc"></div>
+    <p class="small muted">Rot: gewählter Bereich. Goldene Punkte: relative Häufigkeiten aus der Simulation.</p>
+    ${frage("d1","Klemmbaustein: Er landet mit p = 0,4 in Fußlage und wird viermal geworfen. Berechne P(X = 2) = B<sub>4;0,4</sub>(2) von Hand und kontrolliere mit dem Diagramm.")}`)}
+  ${after("d1",frage("d2","Murat hat 10 Würfe und trifft jeweils mit p = 0,9. Wie groß ist die Wahrscheinlichkeit, dass er <b>höchstens einmal nicht</b> trifft? Gib sie in der Form P(X …) an und berechne sie.")+`<details><summary>Hilfe</summary><p>„Höchstens einmal daneben“ bedeutet X = 9 oder X = 10, also P(X ≥ 9) = P(X = 9) + P(X = 10). Stelle im Diagramm „von k = 9 bis k = 10“ ein.</p></details>`)}
+  ${after("d2",frage("d3","Verändere n und p. Wo liegt der höchste Balken?"))}
+  ${after("d3",frage("d4","Welche Aussage gilt für jede Binomialverteilung?"))}
+  ${after("d4",`<div class="merk"><b class="h">Merke: Bernoulli-Kette als Modell</b>
+    <ul><li>Um eine Situation mit B<sub>n;p</sub> zu beschreiben, muss man annehmen: genau <b>zwei Ausgänge</b> pro Durchführung, <b>gleichbleibende</b> Trefferwahrscheinlichkeit p, <b>unabhängige</b> Durchführungen.</li>
+    <li>Diese Annahmen sind im Sachzusammenhang zu prüfen (z. B. Murat: Ermüdung? Nervosität nach einem Fehlwurf?).</li>
+    <li>Der höchste Balken liegt bei k ≈ n · p, alle Balken zusammen ergeben 1.</li></ul></div>`)}
+`;}
+function drawEx(){
+  const el=document.getElementById("exdia");if(!el)return;const {n,p,a,b}=S.ex;
+  el.innerHTML=barSVG(n,p,{a,b,sim:exSim,title:`B${sub(n)};${sub(fmt(p).replace(/,?0+$/,""))}`});
+  const q=1-p,pr=a===b?B(n,p,a):Array.from({length:b-a+1},(_,i)=>B(n,p,a+i)).reduce((s,v)=>s+v,0),tot=Array.from({length:n+1},(_,k)=>B(n,p,k)).reduce((s,v)=>s+v,0);
+  document.getElementById("excalc").innerHTML=(a===b
+    ?`P(X = ${a}) = <span class="c1">${bk(n,a)}</span> · <span class="c2">(${fp(p)})<sup>${a}</sup> · (${fp(q)})<sup>${n-a}</sup></span> = <span class="c1">${C(n,a)}</span> · <span class="c2">${fmt(p**a*q**(n-a),6)}</span> ≈ <b>${fmt(pr,4)}</b>`
+    :`${b===n&&a>0?`P(X ≥ ${a}) = `:a===0&&b<n?`P(X ≤ ${b}) = `:""}P(${a} ≤ X ≤ ${b}) = ${Array.from({length:Math.min(b-a+1,4)},(_,i)=>`P(X = ${a+i})`).join(" + ")}${b-a+1>4?" + …":""} ≈ <b>${fmt(pr,4)}</b>`)
+    +`<br><span class="small">n · p = ${fmt(n*p)} &nbsp;|&nbsp; Summe aller Balken = ${fmt(tot,4)} &nbsp;|&nbsp; TI: ${a===b?`binomPdf(${n},${String(p)},${a})`:`binomCdf(${n},${String(p)},${a},${b})`}</span>`;
+}
+const fp=v=>fmt(v).replace(/(,\d)0$/,"$1");
+const sub=s=>String(s).replace(/[0-9,]/g,c=>({",":"‚"}[c]||"₀₁₂₃₄₅₆₇₈₉"[c]));
+function bind4(){
+  const fb=document.getElementById("fb-b3");
+  const check=(lsg)=>{let all=true;const ps=[];
+    [0,1,2,3].forEach(k=>{const inp=document.getElementById("b3-"+k);if(lsg)inp.value=`${[27,27,9,1][k]}/64`;const v=parseNum(inp.value),ok=v!==null&&Math.abs(v-B3[k])<=0.0006;
+      if(!ok)all=false;ps.push(ok?B3[k]:null);inp.classList.toggle("good",ok);inp.classList.toggle("bad",!ok&&v!==null);});
+    document.getElementById("b3dia").innerHTML=barSVG(3,0.25,{ps,ymax:0.5,h:220,title:"B₃;₀,₂₅",labels:["27/64","27/64","9/64","1/64"].map((t,i)=>ps[i]==null?"":t)});
+    if(all){S.ok.b3=lsg?"lsg":true;fb.innerHTML=`<div class="fb ok">Richtig: 27/64, 27/64, 9/64, 1/64. Probe: Die Summe ist 64/64 = 1.</div>`;document.getElementById("b3lsg").classList.add("hidden");}
+    else{S.tries.b3=(S.tries.b3||0)+1;fb.innerHTML=`<div class="fb no">Noch nicht alles richtig. Beispiel: P(X = 1) = ${bk(3,1)} · (1/4)<sup>1</sup> · (3/4)<sup>2</sup> = 3 · 1/4 · 9/16.</div>`;if(S.tries.b3>=2)document.getElementById("b3lsg").classList.remove("hidden");}
+    save();reveal();};
+  document.getElementById("b3check").onclick=()=>check(false);
+  document.getElementById("b3lsg").onclick=()=>check(true);
+  if(S.ok.b3){[0,1,2,3].forEach(k=>document.getElementById("b3-"+k).value=`${[27,27,9,1][k]}/64`);check(false);}
+  bindEx();
+}
+function bindEx(){
+  const N=document.getElementById("ex-n");if(!N||N.dataset.bound)return;N.dataset.bound=1;
+  const P=document.getElementById("ex-p"),A=document.getElementById("ex-a"),Bb=document.getElementById("ex-b");
+  const sync=()=>{const e=S.ex;A.max=Bb.max=e.n;e.a=Math.min(e.a,e.n);e.b=Math.min(Math.max(e.b,e.a),e.n);
+    N.value=e.n;P.value=e.p;A.value=e.a;Bb.value=e.b;
+    document.getElementById("vn").textContent=e.n;document.getElementById("vp").textContent=fmt(e.p);document.getElementById("va").textContent=e.a;document.getElementById("vb").textContent=e.b;save();drawEx();};
+  N.oninput=()=>{S.ex.n=+N.value;exSim=null;sync();};P.oninput=()=>{S.ex.p=+P.value;exSim=null;sync();};
+  A.oninput=()=>{S.ex.a=+A.value;if(S.ex.b<S.ex.a)S.ex.b=S.ex.a;sync();};Bb.oninput=()=>{S.ex.b=+Bb.value;if(S.ex.a>S.ex.b)S.ex.a=S.ex.b;sync();};
+  app.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const [n,p,a,bb]=b.dataset.pre.split(",").map(Number);S.ex={n,p,a,b:bb};exSim=null;sync();});
+  document.getElementById("exsim").onclick=()=>{const {n,p}=S.ex,c=Array(n+1).fill(0);for(let i=0;i<500;i++){let k=0;for(let j=0;j<n;j++)if(Math.random()<p)k++;c[k]++;}exSim=c.map(v=>v/500);drawEx();};
+  sync();
+}
+
+/* ---------- Abschluss ---------- */
+function st5(){const n=(k)=>esc(S.notes[k]||"");return `
+  <span class="tag">Abschluss – bis zur Sicherung</span>
+  <h2>Deine Ergebnisse für die Sicherung</h2>
+  <p>Formuliere in eigenen Worten (Stichpunkte reichen). Übertrage danach die Merksätze auf das Arbeitsblatt.</p>
+  <div class="task"><b>1.</b> Was ist ein Bernoulli-Experiment, was eine Bernoulli-Kette? Nenne ein eigenes Beispiel mit p und q.<textarea data-note="a">${n("a")}</textarea></div>
+  <div class="task"><b>2.</b> Warum haben alle Pfade mit k Treffern dieselbe Wahrscheinlichkeit? Wie groß ist sie?<textarea data-note="b">${n("b")}</textarea></div>
+  <div class="task"><b>3.</b> Was gibt ${bk("n","k")} an? Wie kann man ihn bestimmen?<textarea data-note="c">${n("c")}</textarea></div>
+  <div class="task"><b>4.</b> Erkläre die Formel P(X = k) = ${bk("n","k")} · p<sup>k</sup> · q<sup>n−k</sup> Faktor für Faktor.<textarea data-note="d">${n("d")}</textarea></div>
+  <p class="small muted">Deine Notizen werden nur in diesem Browser gespeichert.</p>
+  <div class="tw"><table class="vt"><tr><th>Station</th>${STATIONS.slice(0,4).map(s=>`<td>${s.suit} ${s.kurz}</td>`).join("")}</tr>
+    <tr><th>Erledigt</th>${STATIONS.slice(0,4).map((s,i)=>`<td>${stationDone(i)?"✓":s.qs.filter(q=>S.ok[q]).length+"/"+s.qs.length}</td>`).join("")}</tr></table></div>
+`;}
+function bind5(){app.querySelectorAll("[data-note]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.note]=t.value;save();});}
+
+/* ---------- Prüfen ---------- */
+app.addEventListener("click",e=>{
+  const c=e.target.closest("[data-check]"), l=e.target.closest("[data-lsg]");
+  if(c){const id=c.dataset.check,q=QS[id],fb=document.getElementById("fb-"+id);let ok;
+    if(q.mc){const r=app.querySelector(`input[name="${id}"]:checked`);if(!r){fb.innerHTML='<div class="fb no">Bitte eine Antwort auswählen.</div>';return;}ok=+r.value===q.l;}
+    else{const v=parseNum(document.getElementById("in-"+id).value);if(v===null){fb.innerHTML='<div class="fb no">Bitte eine Zahl eingeben (z. B. 0,25 oder 1/4).</div>';return;}ok=Math.abs(v-q.l)<=(q.tol??0.006);}
+    if(ok){S.ok[id]=true;fb.innerHTML=`<div class="fb ok">${q.ok}</div>`;const lb=app.querySelector(`[data-lsg="${id}"]`);if(lb)lb.classList.add("hidden");}
+    else{S.tries[id]=(S.tries[id]||0)+1;fb.innerHTML=`<div class="fb no">Noch nicht. ${q.no}</div>`;
+      if(S.tries[id]>=2&&q.lsg)app.querySelector(`[data-lsg="${id}"]`).classList.remove("hidden");}
+    save();reveal();
+  }
+  if(l){const id=l.dataset.lsg;S.ok[id]="lsg";document.getElementById("fb-"+id).innerHTML=`<div class="fb ok">Lösung: ${QS[id].lsg}</div>`;l.classList.add("hidden");save();reveal();}
+});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.num:not(.cell):not(.tiny)")){const t=e.target.closest(".task");const b=t&&t.querySelector("[data-check]");if(b)b.click();}});
+function reveal(){
+  app.querySelectorAll(".after").forEach(d=>{if(S.ok[d.dataset.after])d.classList.remove("hidden");});
+  if(S.st===1)simTab(); if(S.st===2)bind3(); if(S.st===3)bindEx(); nav();
+}
+
+/* ---------- Navigation ---------- */
+function nav(){
+  document.getElementById("nav").innerHTML=STATIONS.map((s,i)=>`<button type="button" data-st="${i}" ${i===S.st?'aria-current="step"':""} class="${stationDone(i)?"done":""}">
+    <span>${s.suit}</span>${s.kurz}${s.min?`<span class="t">${s.min}′</span>`:""}</button>`).join("");
+  document.querySelectorAll("#nav [data-st]").forEach(b=>b.onclick=()=>{S.st=+b.dataset.st;save();render();});
+}
+function render(){
+  if(location.hash==="#sicherung") return tafel();
+  document.body.classList.remove("tafel");
+  nr=0; const s=STATIONS[S.st];
+  app.innerHTML=`<section class="card" data-suit="${s.suit}">${s.render()}
+    <div class="row"><button class="btn ghost" type="button" id="prev" ${S.st===0?"disabled":""}>← Zurück</button><span class="spacer"></span>
+    ${S.st<STATIONS.length-1?`<button class="btn" type="button" id="next">Weiter zu ${STATIONS[S.st+1].suit} ${STATIONS[S.st+1].kurz} →</button>`:""}</div></section>`;
+  [bind1,bind2,bind3,bind4,bind5][S.st]();
+  document.getElementById("prev").onclick=()=>{S.st--;save();render();scrollTo({top:0});};
+  const nx=document.getElementById("next");if(nx)nx.onclick=()=>{S.st++;save();render();scrollTo({top:0});};
+  nav();
+}
+
+/* ---------- Tafelbild für die Sicherung (Lehrkraft: …/index.html#sicherung) ---------- */
+const TAFEL=[
+ ()=>`<span class="imp">Impuls: „Was ist beim Raten ein Treffer – und wie wahrscheinlich ist er?“</span>
+  <h3>1 Bernoulli-Experiment</h3><p>Genau zwei Ausgänge: Treffer (1) und Niete (0).<br>Trefferwahrscheinlichkeit p, Nietenwahrscheinlichkeit q = 1 − p. &nbsp; Test: p = 1/4, q = 3/4.</p>`,
+ ()=>`<h3>2 Bernoulli-Kette und Pfadregel</h3><p>n-mal unabhängig wiederholt, p bleibt gleich → Bernoulli-Kette der Länge n. X = Anzahl der Treffer.</p>
+  ${treeSVG(["011","101","110"])}
+  <p>P(1, 1, 0) = P(1, 0, 1) = P(0, 1, 1) = (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 3/64<br>P(X = 2) = 3 · p<sup>2</sup> · q<sup>1</sup> = 3 · (1/4)<sup>2</sup> · (3/4)<sup>1</sup> = 9/64 &nbsp; Jeder Pfad mit k Treffern: <span class="formel">p<sup>k</sup> · q<sup>n−k</sup></span></p>`,
+ ()=>`<span class="imp">Impuls: „Wie zählt man Pfade, ohne den Baum zu zeichnen?“</span>
+  <h3>3 Binomialkoeffizient</h3><p>${bk("n","k")} = Anzahl der Pfade mit genau k Treffern bei n Durchführungen. &nbsp; ${bk(3,2)} = 3, &nbsp; ${bk(4,2)} = 6</p>
+  <p>Pascal-Dreieck &nbsp;|&nbsp; TI: nCr(n,k)</p>
+  <p>n! = 1 · 2 · … · n &nbsp;&nbsp; ${bk("n","k")} = ${fr("n!","k! · (n − k)!")} = ${fr("n · (n − 1) · … · (n − k + 1)","1 · 2 · … · k")} &nbsp;&nbsp; z. B. ${bk(5,3)} = ${fr("5 · 4 · 3","1 · 2 · 3")} = 10</p>`,
+ ()=>`<h3>4 Binomialverteilung</h3><span class="formel">P(X = k) = B<sub>n;p</sub>(k) = ${bk("n","k")} · p<sup>k</sup> · q<sup>n−k</sup></span>
+  <div class="tw"><table class="vt"><tr><th>k</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>Zahl der Pfade</th><td>1</td><td>3</td><td>3</td><td>1</td></tr><tr><th>B<sub>3;1/4</sub>(k)</th><td>27/64</td><td>27/64</td><td>9/64</td><td>1/64</td></tr></table></div>
+  ${barSVG(3,0.25,{ymax:0.5,h:200,labels:["27/64","27/64","9/64","1/64"]})}`,
+ ()=>`<h3>5 Bernoulli-Kette als Modell</h3><p>Annahmen: zwei Ausgänge, p konstant, Durchführungen unabhängig – im Sachzusammenhang prüfen!</p>
+  <p>Murat, n = 10, p = 0,9: P(X ≥ 9) = P(X = 9) + P(X = 10) = 10 · (0,9)<sup>9</sup> · (0,1)<sup>1</sup> + (0,9)<sup>10</sup> ≈ 0,736 &nbsp;|&nbsp; TI: binomCdf(10,0.9,9,10)</p>
+  <span class="imp">Weiter: Arbeitsblatt, Aufgaben 1–3.</span>`
+];
+function tafel(){
+  document.body.classList.add("tafel");
+  document.getElementById("nav").innerHTML="";
+  document.getElementById("lead").textContent="Sicherung im Plenum – Schritt für Schritt aufdecken.";
+  const k=S.tafel;
+  app.innerHTML=`<section class="tafelbild"><h2>Bernoulli-Ketten und Binomialverteilung</h2>
+    ${TAFEL.slice(0,k+1).map(t=>`<div class="step">${t()}</div>`).join("")}
+    <div class="row"><button class="btn ghost" type="button" id="tz" ${k===0?"disabled":""}>← Zurück</button><span class="spacer"></span>
+    <span class="small" style="color:#cfe3d6">${k+1}/${TAFEL.length} – Pfeiltasten</span>
+    <button class="btn" type="button" id="tw" ${k===TAFEL.length-1?"disabled":""}>Weiter aufdecken →</button></div></section>`;
+  document.getElementById("tw").onclick=()=>{S.tafel=Math.min(TAFEL.length-1,k+1);save();tafel();};
+  document.getElementById("tz").onclick=()=>{S.tafel=Math.max(0,k-1);save();tafel();};
+}
+const LEAD=document.getElementById("lead").textContent;
+document.addEventListener("keydown",e=>{if(location.hash!=="#sicherung")return;
+  if(e.key==="ArrowRight"){S.tafel=Math.min(TAFEL.length-1,S.tafel+1);save();tafel();}
+  if(e.key==="ArrowLeft"){S.tafel=Math.max(0,S.tafel-1);save();tafel();}});
+window.addEventListener("hashchange",()=>{if(location.hash!=="#sicherung")document.getElementById("lead").textContent=LEAD;render();});
+
+render();
+})();
+</script>
+</body>
+</html>
