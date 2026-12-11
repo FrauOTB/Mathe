@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Geburtstag in π</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: verspielt-neugierig, wie eine Mitmachstation am Tag der offenen Tür
+   IDEA: ein endloser Papierstreifen voller π-Ziffern, aus dem dein Datum herausleuchtet
+   PICTURE: der Ziffernstreifen mit markiertem Treffer und der großen Stellenzahl
+   COLOUR and TYPE: weißes Papier, Tinte, kräftiges Lila als Akzent; Baloo 2 für Zahlen und Titel, Nunito für Text
+   LAYOUT: eine ruhige Spalte – Titel, Eingabe, großes Ergebnis, Streifen, alle Schreibweisen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15121c);--ink:light-dark(#1c1917,#f4f1fa);--mute:light-dark(#57534e,#b9b2c8);--line:light-dark(#e7e5e4,#2f2a3a);--acc:light-dark(#6d28d9,#b794ff);--accbg:light-dark(#ede9fe,#2a1f45);--paper:light-dark(#faf9f7,#1d1926)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,.big{font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;line-height:1.05;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{display:flex;flex-direction:column;gap:14px}
+.hero h1{font-size:clamp(34px,6vw,52px);margin:0}
+.hero h1 b{color:var(--acc);font-family:Georgia,serif;font-style:italic}
+.hero p{margin:0;color:var(--mute);max-width:62ch}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:22px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
+input[type=date]{font:inherit;font-size:18px;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:800;font-size:17px;min-height:52px;padding:0 22px;border:0;border-radius:12px;background:var(--acc);color:light-dark(#fff,#15121c);cursor:pointer}
+button.ghost{background:var(--accbg);color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.status{margin-top:14px;font-size:15px;color:var(--mute)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px;max-width:360px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+</style>
+<section class="band"><div class="wrap">
+<div class="hero">
+<h1>Wo steckt dein Geburtstag in <b>π</b>?</h1>
+<p>π = 3,14159… hat unendlich viele Nachkommastellen, die nie in ein Muster fallen. Irgendwo darin taucht auch dein Geburtsdatum auf. Wir suchen in den ersten <strong>5 Millionen</strong> Stellen.</p>
+</div>
+<form id="f">
+<label for="d">Dein Geburtsdatum<input type="date" id="d" required></label>
+<button type="submit" id="go">Suchen</button>
+<button type="button" class="ghost" id="pitag">Beispiel: π-Tag 14.03.2015</button>
+</form>
+<div class="status" id="st">π-Ziffern werden geladen …<div class="bar"><i id="pb"></i></div></div>
+</div></section>
+
+<style>
+.res{border-top:2px solid var(--line)}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end}
+.lead .k{font-weight:800;color:var(--mute);font-size:15px}
+.big{font-size:clamp(48px,11vw,96px);color:var(--acc);margin:4px 0 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead .q{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(26px,4vw,36px);letter-spacing:.06em;white-space:nowrap}
+.strip{position:relative;margin-top:22px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:18px 16px;overflow-x:auto;white-space:nowrap;font:700 clamp(17px,2.6vw,24px)/1.3 'Courier New',monospace;letter-spacing:.08em;scroll-snap-type:x proximity}
+.strip mark{background:var(--acc);color:light-dark(#fff,#15121c);border-radius:6px;padding:2px 3px}
+.strip .pos{display:block;font:700 13px/1.4 'Nunito',sans-serif;letter-spacing:0;color:var(--mute);margin-top:8px;white-space:normal}
+.empty{color:var(--mute)}
+</style>
+<section class="band res" id="out" hidden><div class="wrap">
+<div class="lead">
+<div><div class="k" id="lk">Dein Datum steht ab Nachkommastelle</div><div class="big" id="big">–</div></div>
+<div class="q" id="q"></div>
+</div>
+<div class="strip" id="strip"></div>
+<style>
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:30px}
+@media(max-width:700px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.figs h3{font:800 20px/1.2 'Baloo 2',sans-serif;margin:0}
+.figs figcaption{font-size:15px;color:var(--mute)}
+.figs svg{width:100%;height:auto;background:var(--paper);border:2px solid var(--line);border-radius:14px}
+#ps text{fill:var(--ink);font:800 10px 'Nunito',sans-serif}
+#ps.dim text{opacity:.22}
+#ps text.hit{fill:var(--acc);opacity:1;font-size:15px}
+#ps .ctr{fill:var(--acc);opacity:1}
+#ls .sp{fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.5}
+#ls .tk{fill:var(--ink)}#ls .tl{fill:var(--mute);font:700 12px 'Nunito',sans-serif}
+#ls .oc{fill:var(--acc);opacity:.45}#ls .hit{fill:var(--acc);stroke:var(--bg);stroke-width:3}
+#ls .hl{fill:var(--acc);font:800 15px 'Nunito',sans-serif}
+</style>
+<div class="figs">
+<figure><h3>Auf dem π-Plakat</h3><svg id="ps" viewBox="0 0 714 714" role="img" aria-label="π-Spirale mit den ersten Nachkommastellen"></svg><figcaption id="psc">Die Spirale vom Plakat: die ersten Nachkommastellen von innen nach außen.</figcaption></figure>
+<figure><h3>In allen 5 Millionen Stellen</h3><svg id="ls" viewBox="0 0 600 600" role="img" aria-label="Logarithmische Spirale über 5 Millionen Stellen mit der Fundstelle"></svg><figcaption>Jede Windung ist zehnmal so lang wie die vorige (logarithmische Spirale). Großer Punkt: erste Fundstelle, kleine Punkte: alle weiteren.</figcaption></figure>
+</div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:800}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+td code{font:700 18px 'Courier New',monospace;letter-spacing:.06em}
+h2{font-size:clamp(26px,3.4vw,32px);margin:0}
+.note{font-size:15px;color:var(--mute);margin-top:14px;max-width:70ch}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:800}.stack td:empty{display:none}}
+</style>
+<section class="band" id="all" hidden><div class="wrap">
+<h2>Alle Schreibweisen</h2>
+<table class="stack"><thead><tr><th>Schreibweise</th><th>Ziffern</th><th>Erste Stelle</th><th>Wie oft</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note">Die Stelle zählt ab dem Komma: Bei 3,14159 ist die 1 die 1. Nachkommastelle, die 4 die 2. usw. Ein 8-stelliges Datum ist selten – die Chance, es in 5 Millionen Stellen zu finden, liegt nur bei etwa 5 %. Ein 6-stelliges findet man fast immer.</p>
+</div></section>
+
+<style>.foot{padding:0 max(5vw,16px) 40px;font-size:15px;color:var(--mute)}.foot .wrap a{color:var(--acc);font-weight:800}</style>
+<p class="foot"><span class="wrap" style="display:block"><a href="../../">Zurück zur Übersicht</a><br>π-Geburtstagssuche · Mathe-Fachschaft · Die ersten 5 Millionen Nachkommastellen von π</span></p>
+<script>
+{
+const $=id=>document.getElementById(id);
+let PI='';
+const N=5000000;
+const fmt=n=>n.toLocaleString('de-DE');
+const pad=n=>String(n).padStart(2,'0');
+
+async function load(){
+  try{
+    const r=await fetch('pi.txt');
+    if(!r.ok) throw new Error(r.status);
+    const total=+r.headers.get('Content-Length')||N;
+    const rd=r.body.getReader();const parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('pb').style.width=Math.min(100,got/total*100)+'%';$('st').firstChild.textContent='π-Ziffern werden geladen … '+fmt(Math.round(got/1e3))+' kB';}
+    const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+    PI=new TextDecoder().decode(buf).trim();
+    drawPoster();drawLog([],0,'');
+    $('st').textContent=fmt(PI.length)+' Nachkommastellen von π sind bereit.';
+    let saved=null;try{saved=localStorage.getItem('pi-geb')}catch(e){}
+    if(saved){$('d').value=saved;search(saved)}
+  }catch(e){$('st').textContent='Die π-Ziffern konnten nicht geladen werden. Bitte Seite neu laden.'}
+}
+
+
+const SVGNS='http://www.w3.org/2000/svg';
+let PS=[];
+function drawPoster(){
+  const g=$('ps');let r=62,th=-Math.PI/2,i=0,h='';
+  while(true){const f=7+0.042*r;if(r+f*0.5>345||i>=PI.length)break;
+    const x=357+r*Math.cos(th),y=357+r*Math.sin(th),rot=th*180/Math.PI+90;
+    h+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" style="font-size:'+f.toFixed(1)+'px" text-anchor="middle" dominant-baseline="central" transform="rotate('+rot.toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1)+')">'+PI[i]+'</text>';
+    const st=f*0.66,dt=st/r;th+=dt;r+=(f*1.18)/(2*Math.PI)*dt;i++;}
+  h+='<text class="ctr" x="357" y="350" text-anchor="middle" dominant-baseline="central" style="font:700 96px Georgia,serif">π</text>';
+  g.innerHTML=h;PS=[...g.querySelectorAll('text')].slice(0,i);
+}
+const R0=18,R1=280,TMAX=2*Math.PI*Math.log10(N),B=Math.log(R1/R0)/TMAX;
+const lp=n=>{const t=2*Math.PI*Math.log10(Math.max(1,n)),r=R0*Math.exp(B*t);return [300+r*Math.cos(t-Math.PI/2),300+r*Math.sin(t-Math.PI/2),t]};
+function drawLog(occ,first,label){
+  let d='';for(let t=0;t<=TMAX;t+=0.02){const r=R0*Math.exp(B*t);d+=(d?'L':'M')+(300+r*Math.cos(t-Math.PI/2)).toFixed(1)+','+(300+r*Math.sin(t-Math.PI/2)).toFixed(1)}
+  let h='<path class="sp" d="'+d+'"/>';
+  [[1,'1'],[10,'10'],[100,'100'],[1e3,'1 000'],[1e4,'10 000'],[1e5,'100 000'],[1e6,'1 Mio.'],[N,'5 Mio.']].forEach(([n,l])=>{const [x,y]=lp(n);const dx=x-300,dy=y-300,k=Math.hypot(dx,dy)||1;h+='<circle class="tk" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5"/><text class="tl" text-anchor="middle" dominant-baseline="central" x="'+(x+dx/k*16).toFixed(1)+'" y="'+(y+dy/k*16).toFixed(1)+'">'+l+'</text>'});
+  for(const n of occ.slice(0,400)){const [x,y]=lp(n);h+='<circle class="oc" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4"/>'}
+  if(first){const [x,y]=lp(first);const dx=x-300,dy=y-300,k=Math.hypot(dx,dy)||1;
+    h+='<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="10"/><text class="hl" text-anchor="middle" dominant-baseline="central" x="'+Math.min(560,Math.max(40,x+dx/k*30)).toFixed(1)+'" y="'+Math.min(585,Math.max(15,y+dy/k*30)).toFixed(1)+'">'+label+'</text>'}
+  $('ls').innerHTML=h;
+}
+function allIdx(s){const a=[];let i=PI.indexOf(s);while(i!==-1){a.push(i+1);i=PI.indexOf(s,i+1)}return a}
+function showFigs(best){
+  PS.forEach(t=>t.classList.remove('hit'));$('ps').classList.remove('dim');
+  if(!best){$('psc').textContent='Die Spirale vom Plakat: die ersten '+fmt(PS.length)+' Nachkommastellen.';drawLog([],0,'');return}
+  const end=best.i+best.s.length;
+  if(end<=PS.length){$('ps').classList.add('dim');for(let k=best.i;k<end;k++)PS[k].classList.add('hit');$('psc').textContent='Treffer! „'+best.s+'“ steht direkt auf dem Plakat (lila).';}
+  else{const f=Math.sqrt(end/PS.length);$('psc').textContent='Das Plakat zeigt nur '+fmt(PS.length)+' Stellen. Damit die Spirale bis Stelle '+fmt(best.i+1)+' reicht, müsste das Plakat etwa '+(f<10?f.toFixed(1).replace('.',','):Math.round(f))+'-mal so breit sein – rund '+fmt(Math.round(f*0.21*10)/10).replace(/^/,'')+' m statt 21 cm.';}
+  drawLog(allIdx(best.s),best.i+1,'Stelle '+fmt(best.i+1));
+}
+
+function count(s){let c=0,i=PI.indexOf(s);while(i!==-1){c++;i=PI.indexOf(s,i+1)}return c}
+
+function search(v){
+  if(!PI){$('st').textContent='Einen Moment – die Ziffern laden noch.';return}
+  const [y,m,d]=v.split('-');
+  const forms=[
+    {name:'TTMMJJJJ',s:d+m+y},
+    {name:'TTMMJJ',s:d+m+y.slice(2)},
+    {name:'TTMM (nur Tag und Monat)',s:d+m}
+  ].map(f=>({...f,i:PI.indexOf(f.s),c:count(f.s)}));
+  const best=forms.find(f=>f.i>=0);
+  $('out').hidden=false;$('all').hidden=false;
+  if(best){
+    $('lk').textContent='„'+best.s+'“ ('+best.name.split(' ')[0]+') steht ab Nachkommastelle';
+    $('big').textContent=fmt(best.i+1);
+    $('q').textContent=d+'.'+m+'.'+y;
+    const a=Math.max(0,best.i-24),b=Math.min(PI.length,best.i+best.s.length+24);
+    const pre=(a===0?'3,':'…')+PI.slice(a,best.i);
+    const post=PI.slice(best.i+best.s.length,b)+'…';
+    const st=$('strip');st.textContent='';
+    st.append(document.createTextNode(pre));
+    const mk=document.createElement('mark');mk.textContent=best.s;st.append(mk);
+    st.append(document.createTextNode(post));
+    const p=document.createElement('span');p.className='pos';p.textContent='Ausschnitt: Stellen '+fmt(a+1)+' bis '+fmt(b);st.append(p);
+    requestAnimationFrame(()=>{st.scrollLeft=mk.offsetLeft-st.clientWidth/2});
+    showFigs(best);
+  }else{
+    $('lk').textContent='Nicht gefunden';$('big').textContent='–';$('q').textContent=d+'.'+m+'.'+y;
+    $('strip').innerHTML='<span class="empty">Nicht einmal Tag und Monat? Das kommt praktisch nie vor.</span>';showFigs(null);
+  }
+  $('tb').innerHTML=forms.map(f=>'<tr><td data-l="Schreibweise">'+f.name+'</td><td data-l="Ziffern"><code>'+f.s+'</code></td><td class="n" data-l="Erste Stelle">'+(f.i>=0?fmt(f.i+1)+'.':'nicht in den ersten 5 Mio.')+'</td><td class="n" data-l="Wie oft">'+(f.c?f.c+'×':'–')+'</td></tr>').join('');
+  try{localStorage.setItem('pi-geb',v)}catch(e){}
+}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();if($('d').value)search($('d').value)});
+$('d').addEventListener('change',()=>{if($('d').value&&PI)search($('d').value)});
+$('pitag').addEventListener('click',()=>{const v='2015-03-14';$('d').value=v;search(v)});
+load();
+}
+</script>
+</body>
+</html>
