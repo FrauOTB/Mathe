@@ -195,6 +195,10 @@ main{padding-block:24px 64px}
 .ms-ta{width:100%;min-height:104px;font-family:var(--f-body);line-height:1.5;resize:vertical}
 .ms .types .chip{font-weight:600}
 .ms-frage{font-weight:700}
+.ueb-steps{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.ueb{width:100%;border-collapse:collapse;font-size:.92rem}
+.ueb th,.ueb td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ueb th{background:var(--surface-2);font-weight:700}
 .formel{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--bg)}
 .formel .eyebrow{margin:0}
 .f-eq{font-family:'Times New Roman',Georgia,serif;font-size:1.7rem;font-weight:700;text-align:center;letter-spacing:.02em}
@@ -688,51 +692,80 @@ G.taxiCost={name:'Taxifahrt berechnen',make(){
   const base=pick([2.5,3,3.5,4,4.2]),per=pick([1.8,2,2.1,2.4,2.5]),km=rnd(3,18),cost=base+per*km;
   return {kind:'num',unit:'€',tol:.006,sol:Math.round(cost*100)/100,q:`Ein Taxi verlangt ${money(base)} Grundgebühr und ${money(per)} pro gefahrenem Kilometer. Was kostet eine Fahrt über ${km} km?`,
     hints:[APPH,'Kosten = Grundgebühr + Preis pro km · Anzahl der km.',`${HB}: 3 € Grundgebühr, 2 € pro km, 5 km: 3 + 2 · 5 = 13 €.`],
-    explain:`${dz(base)} + ${dz(per)} · ${km} = ${money(cost)}.`};
+    explain:`Gleichung: ${eqH(per,base)} (${X}: km, ${Yv}: Preis in €). ${X} = ${km} einsetzen: ${dz(per)} · ${km} + ${dz(base)} = ${money(cost)}. Antwort: Die Fahrt kostet ${money(cost)}.`};
 }};
 G.taxiEq={name:'Taxi-Gleichung aufstellen',make(){
   const base=pick([2.5,3,3.5,4,4.5]),per=pick([1.5,2,2.5,3]);
   return {kind:'eq',sol:{m:per,b:base},q:`Ein Taxi verlangt ${money(base)} Grundgebühr und ${money(per)} pro Kilometer. Stelle die Funktionsgleichung auf (${X}: gefahrene km, ${Yv}: Preis in €).`,
     hints:[APPH,'Die Grundgebühr zahlst du auch bei 0 km. Sie ist also der y-Achsenabschnitt b.',`${HB}: 4 € Grundgebühr und 1,50 € pro km ⇒ ${Yv} = 1,5${X} + 4.`],
-    explain:`${eqH(per,base)}: Steigung = Preis pro km, b = Grundgebühr.`};
+    explain:`Die Grundgebühr zahlst du schon bei 0 km. Sie ist der Startwert, also <i>b</i> = ${dz(base)}. Pro km kommen ${money(per)} dazu, das ist die Steigung <i>m</i> = ${dz(per)}. Also ${eqH(per,base)}.`};
 }};
 G.candle={name:'Kerze brennt ab',make(){
   for(;;){const L=pick([12,15,18,20,24,30]),r=pick([1.5,2,2.5,3]),T=L/r;if(!isInt(2*T))continue;const v=rnd(0,2);
     const ctx=`Eine Kerze ist ${dz(L)} cm hoch und brennt gleichmäßig ${dz(r)} cm pro Stunde ab.`;
     if(v===0) return {kind:'num',unit:'h',sol:T,q:`${ctx} Nach wie vielen Stunden ist die Kerze ganz abgebrannt?`,
-      hints:[APPH,'Abgebrannt heißt: Die Höhe ist 0. Gesucht ist die Nullstelle von y = −'+dz(r)+'x + '+dz(L)+'.',`${HB}: 10 cm, 2 cm pro Stunde: 10 : 2 = 5 Stunden.`],explain:`0 = −${dz(r)}${X} + ${dz(L)} ⇒ ${X} = ${dz(T)} Stunden.`};
+      hints:[APPH,'Abgebrannt heißt: Die Höhe ist 0. Gesucht ist die Nullstelle von y = −'+dz(r)+'x + '+dz(L)+'.',`${HB}: 10 cm, 2 cm pro Stunde: 10 : 2 = 5 Stunden.`],explain:`Gleichung: ${eqH(-r,L)}. Abgebrannt heißt: Die Höhe ist 0. Gesucht ist also die Nullstelle: 0 = −${dz(r)}${X} + ${dz(L)} ⇒ ${dz(r)}${X} = ${dz(L)} ⇒ ${X} = ${dz(T)}. Antwort: Nach ${dz(T)} Stunden ist die Kerze ganz abgebrannt.`};
     const t=rnd(1,Math.max(1,Math.floor(T)-1));
     if(v===1) return {kind:'num',unit:'cm',sol:L-r*t,q:`${ctx} Wie hoch ist die Kerze nach ${t} Stunden?`,
-      hints:[APPH,'Höhe = Starthöhe − Abbrand pro Stunde · Stunden.',`${HB}: 20 cm, 2 cm pro Stunde, 3 Stunden: 20 − 2 · 3 = 14 cm.`],explain:`${dz(L)} − ${dz(r)} · ${t} = ${dz(L-r*t)} cm.`};
+      hints:[APPH,'Höhe = Starthöhe − Abbrand pro Stunde · Stunden.',`${HB}: 20 cm, 2 cm pro Stunde, 3 Stunden: 20 − 2 · 3 = 14 cm.`],explain:`Gleichung: ${eqH(-r,L)}. ${X} = ${t} einsetzen: −${dz(r)} · ${t} + ${dz(L)} = ${dz(L-r*t)}. Antwort: Nach ${t} Stunden ist die Kerze noch ${dz(L-r*t)} cm hoch.`};
     return {kind:'eq',sol:{m:-r,b:L},q:`${ctx} Stelle die Funktionsgleichung auf (${X}: Zeit in Stunden, ${Yv}: Höhe in cm).`,
-      hints:[APPH,'Die Kerze wird kürzer. Die Steigung ist deshalb negativ.',`${HB}: 25 cm hoch, 2 cm pro Stunde ⇒ ${Yv} = −2${X} + 25.`],explain:`${eqH(-r,L)}`};}
+      hints:[APPH,'Die Kerze wird kürzer. Die Steigung ist deshalb negativ.',`${HB}: 25 cm hoch, 2 cm pro Stunde ⇒ ${Yv} = −2${X} + 25.`],explain:`Beim Anzünden ist die Kerze ${dz(L)} cm hoch. Das ist der Startwert, also <i>b</i> = ${dz(L)}. Pro Stunde wird sie ${dz(r)} cm kürzer, also <i>m</i> = −${dz(r)} (negativ, weil die Höhe abnimmt). Zusammen: ${eqH(-r,L)}.`};}
 }};
 G.tank={name:'Wassertank füllen',make(){
   const S0=pick([20,40,50,60,80]),r=pick([10,12,15,20,25]),t=rnd(4,15),T=S0+r*t;
   return {kind:'num',unit:'min',sol:t,q:`In einem Tank sind ${S0} Liter Wasser. Pro Minute fließen ${r} Liter dazu. Nach wie vielen Minuten sind ${T} Liter im Tank?`,
     hints:[APPH,`Stelle die Gleichung ${Yv} = ${r}${X} + ${S0} auf und setze ${Yv} = ${T}.`,`${HB}: 30 Liter, 10 Liter pro Minute, Ziel 130 Liter: 130 = 10${X} + 30 ⇒ ${X} = 10.`],
-    explain:`${T} = ${r}${X} + ${S0} ⇒ ${r}${X} = ${T-S0} ⇒ ${X} = ${t} Minuten.`};
+    explain:`Gleichung: ${eqH(r,S0)}. Gesucht ist die Zeit ${X}, bekannt ist ${Yv} = ${T}. Einsetzen: ${T} = ${r}${X} + ${S0} | − ${S0} ⇒ ${r}${X} = ${T-S0} | : ${r} ⇒ ${X} = ${t}. Antwort: Nach ${t} Minuten sind ${T} Liter im Tank.`};
 }};
-G.tarif={name:'Tarife vergleichen',make(){
-  const xs=pick([40,50,60,80,100,120,150,200]),d=pick([0.05,0.1,0.15,0.2]),a1=pick([0.05,0.08,0.1]),b0=pick([0,2,3]);
+G.tarif={name:'E-Scooter-Anbieter vergleichen',make(){
+  const xs=pick([10,15,20,25,30]),d=pick([0.05,0.1]),a1=pick([0.15,0.19,0.2,0.22]),b0=pick([0,0,0.5]);
   const b1=Math.round((a1+d)*100)/100,a0=Math.round((b0+d*xs)*100)/100;
-  return {kind:'num',unit:'min',sol:xs,q:`Handytarif A: ${money(a0)} Grundgebühr und ${money(a1)} pro Minute. Tarif B: ${b0?money(b0)+' Grundgebühr und ':'keine Grundgebühr, '}${money(b1)} pro Minute. Bei wie vielen Minuten kosten beide Tarife gleich viel?`,
-    hints:['Stelle für beide Tarife eine Gleichung auf: Kosten = Preis pro Minute · Minuten + Grundgebühr.','Gleich viel kosten heißt: Setze die beiden Terme gleich und löse nach x auf.',`${HB}: A: ${Yv} = 0,1${X} + 6, B: ${Yv} = 0,2${X}. 0,1${X} + 6 = 0,2${X} ⇒ 6 = 0,1${X} ⇒ ${X} = 60.`],
-    explain:`${dz(a1)}${X} + ${dz(a0)} = ${dz(b1)}${X}${b0?' + '+dz(b0):''} ⇒ ${dz(a0-b0)} = ${dz(d)}${X} ⇒ ${X} = ${xs} Minuten.`};
+  return {kind:'num',unit:'min',sol:xs,q:`E-Scooter-Verleih A verlangt ${money(a0)} fürs Entsperren und ${money(a1)} pro Minute. Anbieter B verlangt ${b0?money(b0)+' fürs Entsperren und ':'nichts fürs Entsperren, aber '}${money(b1)} pro Minute. Bei welcher Fahrtdauer kosten beide Anbieter gleich viel?`,
+    hints:['Stelle für beide Anbieter eine Gleichung auf: Preis = Preis pro Minute · Minuten + Entsperrgebühr. Die Entsperrgebühr ist der Startwert b.','Gleich viel kosten heißt: gleicher y-Wert. Setze die beiden Terme gleich und löse nach x auf.',`${HB}: A: ${Yv} = 0,2${X} + 1, B: ${Yv} = 0,3${X}. 0,2${X} + 1 = 0,3${X} | − 0,2${X} ⇒ 1 = 0,1${X} | : 0,1 ⇒ ${X} = 10.`],
+    explain:`A: ${eqH(a1,a0)}, B: ${eqH(b1,b0)}. Gleich teuer heißt: gleicher y-Wert, also gleichsetzen: ${dz(a1)}${X} + ${dz(a0)} = ${dz(b1)}${X}${b0?' + '+dz(b0):''} | − ${dz(a1)}${X}${b0?' − '+dz(b0):''} ⇒ ${dz(a0-b0)} = ${dz(d)}${X} | : ${dz(d)} ⇒ ${X} = ${xs}. Antwort: Bei ${xs} Minuten kosten beide ${money(a0+a1*xs)}. Kürzere Fahrten sind bei B günstiger, längere bei A.`};
 }};
 G.hike={name:'Bergwanderung',make(){
   const h0=pick([400,600,800,1000,1200]),r=pick([250,300,350,400]),t=pick([1.5,2,2.5,3,3.5]),H=h0+r*t;
   if(Math.random()<.5) return {kind:'num',unit:'m',sol:H,q:`Eine Wandergruppe startet auf ${h0} m Höhe und steigt gleichmäßig ${r} Höhenmeter pro Stunde. Auf welcher Höhe ist sie nach ${dz(t)} Stunden?`,
-    hints:[APPH,'Höhe = Starthöhe + Höhenmeter pro Stunde · Stunden.',`${HB}: Start 500 m, 300 m pro Stunde, 2 Stunden: 500 + 300 · 2 = 1100 m.`],explain:`${h0} + ${r} · ${dz(t)} = ${dz(H)} m.`};
+    hints:[APPH,'Höhe = Starthöhe + Höhenmeter pro Stunde · Stunden.',`${HB}: Start 500 m, 300 m pro Stunde, 2 Stunden: 500 + 300 · 2 = 1100 m.`],explain:`Gleichung: ${eqH(r,h0)} (${X}: Stunden, ${Yv}: Höhe in m). ${X} = ${dz(t)} einsetzen: ${r} · ${dz(t)} + ${h0} = ${dz(H)}. Antwort: Nach ${dz(t)} Stunden ist die Gruppe auf ${dz(H)} m Höhe.`};
   return {kind:'num',unit:'h',sol:t,q:`Eine Wandergruppe startet auf ${h0} m Höhe und steigt gleichmäßig ${r} Höhenmeter pro Stunde. Nach wie vielen Stunden erreicht sie die Hütte auf ${dz(H)} m?`,
-    hints:[APPH,`Gleichung: ${Yv} = ${r}${X} + ${h0}. Setze ${Yv} = ${dz(H)} und löse nach ${X} auf.`,`${HB}: Start 500 m, 300 m pro Stunde, Ziel 1400 m: 1400 = 300${X} + 500 ⇒ ${X} = 3.`],explain:`${dz(H)} = ${r}${X} + ${h0} ⇒ ${X} = ${dz(t)} Stunden.`};
+    hints:[APPH,`Gleichung: ${Yv} = ${r}${X} + ${h0}. Setze ${Yv} = ${dz(H)} und löse nach ${X} auf.`,`${HB}: Start 500 m, 300 m pro Stunde, Ziel 1400 m: 1400 = 300${X} + 500 ⇒ ${X} = 3.`],explain:`Gleichung: ${eqH(r,h0)}. Die Hütte liegt auf ${dz(H)} m, also ${Yv} = ${dz(H)} einsetzen: ${dz(H)} = ${r}${X} + ${h0} | − ${h0} ⇒ ${r}${X} = ${dz(H-h0)} | : ${r} ⇒ ${X} = ${dz(t)}. Antwort: Nach ${dz(t)} Stunden erreicht die Gruppe die Hütte.`};
 }};
 G.twoData={name:'Aus zwei Messwerten',make(){
   const m=pick([5,10,15,20,25]),b=pick([10,20,30,40,50,60]),t1=rnd(1,4),t2=t1+rnd(2,4),askB=Math.random()<.6;
   const ctx=`Ein Wassertank wird gleichmäßig befüllt. Nach ${t1} Minuten sind ${b+m*t1} Liter im Tank, nach ${t2} Minuten ${b+m*t2} Liter.`;
   return {kind:'num',unit:askB?'l':'l/min',sol:askB?b:m,q:`${ctx} ${askB?'Wie viele Liter waren zu Beginn im Tank?':'Wie viele Liter fließen pro Minute in den Tank?'}`,
     hints:['Die Messwerte sind zwei Punkte: (Minuten | Liter).','Berechne die Steigung m = Literunterschied : Minutenunterschied.'+(askB?' Rechne dann vom ersten Messwert zurück bis zur Minute 0.':''),`${HB}: (2|50) und (5|110): m = 60 : 3 = 20. Am Anfang: 50 − 2 · 20 = 10 Liter.`],
-    explain:`<i>m</i> = ${m*(t2-t1)} : ${t2-t1} = ${m} l/min${askB?`, Start: ${b+m*t1} − ${t1} · ${m} = ${b} l`:''}.`};
+    explain:`Die Messwerte sind die Punkte (${t1}|${b+m*t1}) und (${t2}|${b+m*t2}). Steigung: <i>m</i> = (${b+m*t2} − ${b+m*t1}) : (${t2} − ${t1}) = ${m*(t2-t1)} : ${t2-t1} = ${m}, also ${m} Liter pro Minute.${askB?` Startwert: Vom ersten Messwert ${t1} Minuten zurückrechnen: ${b+m*t1} − ${t1} · ${m} = ${b}. Antwort: Am Anfang waren ${b} Liter im Tank.`:` Antwort: Pro Minute fließen ${m} Liter in den Tank.`}`};
+}};
+G.startVal={name:'Startwert berechnen',make(){
+  const v=rnd(0,3);let q,m,x,y,b,unit,ans,xs,ys;
+  if(v===0){m=pick([1.5,2,2.2,2.5]);b=pick([3,3.5,4,4.5]);x=rnd(4,15);y=Math.round((b+m*x)*100)/100;unit='€';xs='km';ys='Preis in €';
+    q=`Eine Taxifahrt kostet ${money(m)} pro Kilometer plus eine feste Grundgebühr. Eine Fahrt über ${x} km kostet ${money(y)}. Wie hoch ist die Grundgebühr?`;ans=`Die Grundgebühr beträgt ${money(b)}.`;}
+  else if(v===1){m=pick([0.15,0.19,0.2,0.25]);b=pick([0.5,1,1.5]);x=rnd(8,30);y=Math.round((b+m*x)*100)/100;unit='€';xs='Minuten';ys='Preis in €';
+    q=`Ein E-Scooter kostet ${money(m)} pro Minute plus eine feste Gebühr fürs Entsperren. Eine Fahrt von ${x} Minuten kostet ${money(y)}. Wie hoch ist die Entsperrgebühr?`;ans=`Die Entsperrgebühr beträgt ${money(b)}.`;}
+  else if(v===2){const r=pick([1.5,2,2.5,3]);x=rnd(2,6);y=pick([6,8,9,10,12]);m=-r;b=y+r*x;unit='cm';xs='Stunden';ys='Höhe in cm';
+    q=`Eine Kerze brennt gleichmäßig ${dz(r)} cm pro Stunde ab. Nach ${x} Stunden ist sie noch ${y} cm hoch. Wie hoch war die Kerze beim Anzünden?`;ans=`Beim Anzünden war die Kerze ${dz(b)} cm hoch.`;}
+  else{m=pick([250,300,350,400]);x=pick([1.5,2,2.5,3]);b=pick([400,600,800,1000]);y=b+m*x;unit='m';xs='Stunden';ys='Höhe in m';
+    q=`Eine Wandergruppe steigt gleichmäßig ${m} Höhenmeter pro Stunde. Nach ${dz(x)} Stunden ist sie auf ${dz(y)} m Höhe. Auf welcher Höhe ist sie gestartet?`;ans=`Die Gruppe ist auf ${dz(b)} m Höhe gestartet.`;}
+  const mx=Math.round(m*x*100)/100;
+  return {kind:'num',unit,tol:unit==='€'?.006:undefined,sol:b,q,
+    hints:['Der Startwert gehört zu '+X+' = 0. Er ist der y-Achsenabschnitt <i>b</i>. Die Änderung pro Einheit ist <i>m</i>.',`Aus der Aufgabe kennst du einen Punkt (${X} | ${Yv}). Setze ihn in ${Yv} = <i>m</i>${X} + <i>b</i> ein und löse nach <i>b</i> auf.`,`${HB}: 2 € pro km, 10 km kosten 24 €: 24 = 2 · 10 + <i>b</i> ⇒ 24 = 20 + <i>b</i> ⇒ <i>b</i> = 4. Die Grundgebühr ist 4 €.`],
+    explain:`${X}: ${xs}, ${Yv}: ${ys}. Bekannt: <i>m</i> = ${dz(m)} und der Punkt (${dz(x)} | ${dz(y)}). Einsetzen in ${Yv} = <i>m</i>${X} + <i>b</i>: ${dz(y)} = ${dz(m)} · ${dz(x)} + <i>b</i> ⇒ ${dz(y)} = ${dz(mx)} + <i>b</i> | ${mx<0?'+ '+dz(-mx):'− '+dz(mx)} ⇒ <i>b</i> = ${dz(b)}. ${ans}`};
+}};
+G.zeroCtx={name:'Nullstelle im Sachkontext',make(){
+  const v=rnd(0,3);let r,T,b,q,ans,xs,ys;
+  if(v===0){r=pick([2,4,5]);T=rnd(10,Math.floor(100/r));b=r*T;xs='km';ys='Akkustand in %';
+    q=`Der Akku eines E-Scooters ist zu ${b} % geladen. Pro gefahrenem Kilometer verliert er gleichmäßig ${r} %. Nach wie vielen Kilometern ist der Akku leer?`;ans=`Nach ${T} km ist der Akku leer.`;}
+  else if(v===1){r=pick([20,25,40,50]);T=rnd(10,40);b=r*T;xs='Minuten';ys='Wasser in Litern';
+    q=`Aus einem Planschbecken mit ${b} Litern Wasser werden pro Minute ${r} Liter abgepumpt. Nach wie vielen Minuten ist das Becken leer?`;ans=`Nach ${T} Minuten ist das Becken leer.`;}
+  else if(v===2){r=pick([50,60,75,80,100]);T=rnd(5,20);b=r*T;xs='Minuten';ys='Höhe in m';
+    q=`Ein Gleitschirm fliegt in ${b} m Höhe und sinkt gleichmäßig ${r} m pro Minute. Nach wie vielen Minuten landet er?`;ans=`Nach ${T} Minuten landet der Gleitschirm.`;}
+  else{r=pick([15,20,30,40]);T=rnd(6,24);b=r*T;xs='Stunden';ys='Wasser in Litern';
+    q=`Der Füllstand eines Regenwasserspeichers wird beim Gießen durch ${eqH(-r,b)} beschrieben (${X}: Stunden, ${Yv}: Liter). Berechne die Nullstelle. Was bedeutet sie?`;ans=`Nach ${T} Stunden ist der Speicher leer. Das bedeutet die Nullstelle.`;}
+  return {kind:'num',unit:xs==='km'?'km':xs==='Minuten'?'min':'h',sol:T,q,
+    hints:['Leer, gelandet oder abgebrannt heißt: Der y-Wert ist 0. Gesucht ist die Nullstelle.',`Stelle die Gleichung auf: Startwert = <i>b</i>, Abnahme pro Einheit = negatives <i>m</i>. Setze dann ${Yv} = 0 und löse nach ${X} auf.`,`${HB}: Ein Tank mit 300 l verliert 15 l pro Minute: ${Yv} = −15${X} + 300. 0 = −15${X} + 300 | + 15${X} ⇒ 15${X} = 300 | : 15 ⇒ ${X} = 20. Nach 20 Minuten ist der Tank leer.`],
+    explain:`${X}: ${xs}, ${Yv}: ${ys}. Gleichung: ${eqH(-r,b)}. Die Nullstelle ist der ${X}-Wert, bei dem ${Yv} = 0 ist: 0 = −${r}${X} + ${b} | + ${r}${X} ⇒ ${r}${X} = ${b} | : ${r} ⇒ ${X} = ${T}. ${ans}`};
 }};
 Object.keys(G).forEach(k=>G[k].id=k);
 
@@ -745,7 +778,7 @@ const LEVELS=[
  {short:'y = mx + b',title:'Lineare Funktionen',sub:'Steigung m und y-Achsenabschnitt b',pool:['readb','eqgraph','probe3','match','parallel','missing3','slider3'],key:['eqgraph','probe3','match','missing3']},
  {short:'Gleichungen',title:'Gleichungen bestimmen und zeichnen',sub:'Aus zwei Punkten, aus Steigung und Punkt, im Heft zeichnen',pool:['mpt','twop','m2p','heft','heft2','bval'],key:['twop','mpt','heft','m2p']},
  {short:'Nullstellen',title:'Nullstellen und Schnittpunkte',sub:'y = 0 setzen und Terme gleichsetzen',pool:['zero','zerograph','inter','count','zerocheck'],key:['zero','inter','zerograph','count']},
- {short:'Anwendungen',title:'Anwendungsaufgaben',sub:'Taxi, Tarife, Kerzen, Wanderungen',pool:['taxiCost','taxiEq','candle','tank','tarif','hike','twoData'],key:null},
+ {short:'Anwendungen',title:'Anwendungsaufgaben',sub:'Taxi, E-Scooter, Kerzen, Wanderungen, Startwert und Nullstelle',pool:['taxiCost','taxiEq','candle','tank','tarif','hike','twoData','startVal','zeroCtx'],key:null},
  {short:'Gipfel',title:'Probearbeiten',sub:'Gemischte Aufgaben ohne Hilfen zur Vorbereitung auf die Leistungsüberprüfung'}
 ];
 LEVELS.forEach((L,i)=>(L.pool||[]).forEach(k=>{if(G[k].lv==null)G[k].lv=i;}));
@@ -785,9 +818,11 @@ const EXQ=[
   Q({kind:'point',q:`Berechne den Schnittpunkt von ${eqH(1,1)} und ${eqH(-1,5)}.`,sol:[2,3],hints:['Setze die Terme gleich: x + 1 = −x + 5.','Setze das x danach in eine der Gleichungen ein.'],explain:'x + 1 = −x + 5 ⇒ x = 2, y = 3.'})],
  ()=>[
   Q({kind:'eq',q:`Ein Taxi kostet 3,50 € Grundgebühr und 2 € pro km. Stelle die Gleichung auf (${X}: km, ${Yv}: Preis in €).`,sol:{m:2,b:3.5},hints:['Die Grundgebühr ist b.','Der Preis pro km ist m.'],explain:'y = 2x + 3,5'}),
-  Q({kind:'choice',q:'Was bedeutet der Schnittpunkt der beiden Tarifgeraden?',options:['Bei dieser Minutenzahl kosten beide Tarife gleich viel.','Ab hier kostet Telefonieren nichts mehr.','Hier beginnen beide Tarife.'],sol:0,hints:['Im Schnittpunkt haben beide Graphen denselben y-Wert.'],explain:'Gleicher y-Wert heißt gleiche Kosten.'}),
+  Q({kind:'choice',q:'Im Scooter-Rechner: Was bedeutet der Schnittpunkt der beiden Geraden?',options:['Bei dieser Fahrtdauer kosten beide Anbieter gleich viel.','Ab hier ist das Fahren kostenlos.','Hier starten beide Fahrten.'],sol:0,hints:['Im Schnittpunkt haben beide Graphen denselben y-Wert, also denselben Preis.'],explain:'Gleicher y-Wert heißt gleicher Preis. Davor ist der Anbieter ohne (oder mit kleiner) Entsperrgebühr günstiger, danach der mit dem kleineren Minutenpreis.'}),
+  Q({kind:'num',q:`Ein E-Scooter kostet 0,20 € pro Minute plus Entsperrgebühr. 15 Minuten kosten 4 €. Wie hoch ist die Entsperrgebühr?`,unit:'€',tol:.006,sol:1,hints:['Die Entsperrgebühr ist der Startwert b.','4 = 0,2 · 15 + b'],explain:'4 = 0,2 · 15 + b ⇒ 4 = 3 + b ⇒ b = 1. Die Entsperrgebühr beträgt 1 €.'}),
   Q({kind:'num',q:`Eine Kerze ist 20 cm hoch und brennt 2,5 cm pro Stunde ab. Welche Steigung <i>m</i> hat die Funktion (${X}: Stunden, ${Yv}: Höhe)?`,sol:-2.5,hints:['Wird die Kerze höher oder kürzer?'],explain:'Sie wird pro Stunde 2,5 cm kürzer: m = −2,5.'}),
-  Q({kind:'num',q:'Nach wie vielen Stunden ist diese Kerze abgebrannt?',unit:'h',sol:8,hints:['Abgebrannt: Höhe 0.','0 = −2,5x + 20'],explain:'20 : 2,5 = 8 Stunden.'})]
+  Q({kind:'num',q:'Nach wie vielen Stunden ist diese Kerze abgebrannt?',unit:'h',sol:8,hints:['Abgebrannt: Höhe 0.','0 = −2,5x + 20'],explain:'0 = −2,5x + 20 ⇒ 2,5x = 20 ⇒ x = 8. Die Nullstelle bedeutet: Nach 8 Stunden ist die Kerze abgebrannt.'}),
+  Q({kind:'choice',q:'Der Akkustand eines E-Scooters wird durch y = −4x + 80 beschrieben (x: km, y: Akku in %). Was bedeutet die Nullstelle x = 20?',options:['Nach 20 km ist der Akku leer.','Der Akku hat am Anfang 20 %.','Pro Kilometer verliert der Akku 20 %.'],sol:0,hints:['An der Nullstelle ist y = 0. Was ist y hier?'],explain:'An der Nullstelle ist der Akkustand 0 %. Das ist nach 20 km der Fall.'})]
 ];
 
 const BONUS=[
@@ -857,7 +892,11 @@ const KAI=(()=>{let x=1n;for(let i=0;i<6;i++)x=((x*(2n-KA*x))%M30+M30)%M30;retur
 function cs4(p){let h=Math.imul(p^0x5bd1e995,0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return (h>>>28)&15;}
 function encode(st){
   let p=0;while(p<4&&st.lv[2+p].key)p++;
-  const prog=p===4?352:POFF[p]+(st.lv[2+p].t&((1<<PROG[p])-1));
+  let prog;
+  if(p===4)prog=352;
+  else{const t=st.lv[2+p].t,lo=t&((1<<PROG[p])-1),hi=t>>PROG[p];
+    /* Etappe 6: die Typen 8 und 9 passen nur in die freien Werte 353 bis 355, wenn die Typen 1 bis 7 schon gemeistert sind */
+    prog=(p===3&&lo===127&&(hi&3))?352+(hi&3):POFF[p]+lo;}
   const xp=Math.min(127,Math.round(st.xp/50));
   const mk=st.mock.tries?Math.min(11,Math.floor(st.mock.best/10)+1):0;
   const live=st.lastDay>=0&&st.lastDay>=dayNum()-1;
@@ -871,11 +910,12 @@ function decodeShort(s){
   let v=0n;for(const ch of s){const k=ALPH.indexOf(ch);if(k<0)return null;v=v*32n+BigInt(k);}
   v=((v*KAI)%M30)^KX;const pay=Number(v>>4n);if(cs4(pay)!==Number(v&15n))return null;
   const prog=Math.floor(pay/131072),xp=Math.floor(pay/1024)%128,mk=Math.floor(pay/64)%16,sk=Math.floor(pay/4)%16,dd=pay%4;
-  if(prog>352||mk>11)return null;
-  let p=0;while(p<4&&prog>=POFF[p+1])p++;
+  if(prog>355||mk>11)return null;
+  let p=0,extra=0;
+  if(prog>352){p=3;extra=prog-352;}else{while(p<4&&prog>=POFF[p+1])p++;}
   const st=freshState();
-  for(let k=0;k<p;k++){const l=st.lv[2+k];l.key=true;l.t=(1<<PROG[k])-1;l.exp=true;l.note=true;}
-  if(p<4)st.lv[2+p].t=prog-POFF[p];
+  for(let k=0;k<p;k++){const l=st.lv[2+k];l.key=true;l.t=(1<<LEVELS[2+k].pool.length)-1;l.exp=true;l.note=true;}
+  if(p<4)st.lv[2+p].t=extra?(127|(extra<<7)):prog-POFF[p];
   st.cur=p===4?6:2+p;st.xp=xp*50;
   if(mk){st.mock.tries=1;st.mock.best=(mk-1)*10;}
   if(sk){const d=dayNum();let L=d;while(((L%4)+4)%4!==dd)L--;st.lastDay=L;st.streak=sk;}
@@ -1239,7 +1279,7 @@ const MSATZ=[
  {f:'Was bedeuten m und b bei y = mx + b, und was bedeuten sie in einer Sachsituation?',b:['Der y-Achsenabschnitt b gibt an, …','Verändere ich b, dann …','Die Steigung m bestimmt, …','In einer Sachsituation ist b …','In einer Sachsituation ist m …','Zwei Geraden sind parallel, wenn …']},
  {f:'Wie bestimmst du die Gleichung einer Geraden, und wie zeichnest du sie?',b:['Die Steigung aus zwei Punkten berechne ich so: …','b finde ich, indem ich …','Beim Zeichnen beginne ich bei … und gehe dann …']},
  {f:'Wie findest du Nullstellen und Schnittpunkte?',b:['An einer Nullstelle ist …','Um die Nullstelle zu berechnen, setze ich …','Den Schnittpunkt zweier Geraden finde ich, indem ich …','Haben zwei Geraden dieselbe Steigung, dann …']},
- {f:'Wie übersetzt du eine Sachaufgabe in y = mx + b?',b:['Der Startwert in der Aufgabe wird zu …','Was pro Minute, pro km oder pro Stunde dazukommt, ist …','Wird etwas weniger, dann ist m …','Der Schnittpunkt zweier Graphen bedeutet in der Sachaufgabe, dass …']}
+ {f:'Wie übersetzt du eine Sachaufgabe in y = mx + b?',b:['Der Startwert in der Aufgabe wird zu …','Was pro Minute, pro km oder pro Stunde dazukommt, ist …','Wird etwas weniger, dann ist m …','Der Schnittpunkt zweier Graphen bedeutet in der Sachaufgabe, dass …','Ist der Startwert gesucht, dann …','Die Nullstelle bedeutet in der Sachaufgabe, dass …']}
 ];
 const MSK='gipfelweg-merksaetze';
 function msLoad(){try{return JSON.parse(localStorage.getItem(MSK)||'{}')||{};}catch(e){return {};}}
@@ -1277,7 +1317,20 @@ const SIT=[
   bLab:'Länge beim Anzünden in cm',b:[5,30,1,24],mLab:'Abbrand pro Stunde in cm',m:[.5,4,.5,2],mSign:-1,
   tLab:'Zeit in h',t:[0,12,.5,4],plot:{xmin:0,xmax:12,ymin:0,ymax:30,gx:1,lx:2,gy:2.5,ly:5,xlab:'x',ylab:'y'},uy:'cm',ux:'h',xs:[0,2,4,6,8]}
 ];
-const CONTEXT={2:function(h){
+const CONTEXT={5:function(h){
+  h.innerHTML=`<div style="display:grid;gap:6px"><p class="eyebrow">Erklärung</p><h2>So übersetzt du eine Sachaufgabe in ${Yv} = <i>m</i> · ${X} + <i>b</i></h2></div>
+   <ol class="ueb-steps"><li><b>Größen festlegen:</b> Was ist ${X}, was ist ${Yv}? Schreib die Einheiten dazu, z. B. ${X}: Minuten, ${Yv}: Preis in €.</li>
+   <li><b>Startwert → <i>b</i>:</b> Der Wert bei ${X} = 0, z. B. Grundgebühr, Entsperrgebühr, Anfangshöhe, Füllstand am Anfang.</li>
+   <li><b>Änderung pro Einheit → <i>m</i>:</b> Was kommt pro km, pro Minute, pro Stunde dazu? Nimmt etwas ab, ist <i>m</i> negativ.</li>
+   <li><b>Gleichung aufschreiben</b> und dann die Frage übersetzen (Tabelle).</li>
+   <li><b>Antwortsatz</b> mit Einheit schreiben.</li></ol>
+   <div class="tbl-scroll"><table class="ueb"><tr><th>Frage in der Aufgabe</th><th>Was du rechnest</th><th>Beispiel: E-Scooter, 1 € Entsperren, 0,19 € pro Minute</th></tr>
+   <tr><td>„Was kostet …?“, „Wie hoch ist … nach …?“</td><td>${X} ist bekannt: einsetzen, ${Yv} ausrechnen</td><td>15 min: ${Yv} = 0,19 · 15 + 1 = 3,85 €</td></tr>
+   <tr><td>„Nach wie vielen …?“, „Wann …?“</td><td>${Yv} ist bekannt: einsetzen, nach ${X} auflösen</td><td>4,80 = 0,19${X} + 1 ⇒ 3,80 = 0,19${X} ⇒ ${X} = 20 min</td></tr>
+   <tr><td>„Wie hoch war … am Anfang?“, „Wie hoch ist die Grundgebühr?“</td><td><b>Startwert <i>b</i>:</b> bekannten Punkt einsetzen, nach <i>b</i> auflösen</td><td>20 min kosten 4,80 €: 4,80 = 0,19 · 20 + <i>b</i> ⇒ <i>b</i> = 1 €</td></tr>
+   <tr><td>„Wann ist … leer, abgebrannt, gelandet?“</td><td><b>Nullstelle:</b> ${Yv} = 0 setzen, nach ${X} auflösen</td><td>Akku 80 %, −4 % pro km: 0 = −4${X} + 80 ⇒ ${X} = 20 km</td></tr>
+   <tr><td>„Wann sind beide gleich teuer?“</td><td><b>Schnittpunkt:</b> beide Terme gleichsetzen</td><td>0,19${X} + 1 = 0,29${X} ⇒ 1 = 0,1${X} ⇒ ${X} = 10 min</td></tr></table></div>`;
+},2:function(h){
   let si=0,v={};
   h.innerHTML=`<div style="display:grid;gap:6px"><p class="eyebrow">Forschen im Sachkontext</p><h2>Was bedeuten m und b in einer echten Situation?</h2>
     <p class="muted">Wähle eine Situation, verändere die Regler und beobachte, welche Zahl in der Gleichung sich ändert und was am Graphen passiert. Probiere alle drei Situationen aus.</p></div>
@@ -1325,7 +1378,7 @@ const MERKE=[
  `<h3>${ic('bulb')}Merke</h3><ul><li>Bei <span class="eq"><i>y</i> = <i>m</i><i>x</i> + <i>b</i></span> ist <b>b der y-Achsenabschnitt</b>: Der Graph schneidet die y-Achse in (0|b).</li><li>b verschiebt die Gerade nach oben oder unten. m bestimmt, wie steil sie ist.</li><li>Gleiches m bedeutet: Die Geraden sind <b>parallel</b>.</li></ul>`,
  `<h3>${ic('bulb')}Merke</h3><ul><li><b>Steigung aus zwei Punkten:</b> <i>m</i> = (y₂ − y₁) : (x₂ − x₁)</li><li><b>b bestimmen:</b> m und einen Punkt in y = mx + b einsetzen, nach b auflösen.</li><li><b>Zeichnen:</b> Punkt (0|b) markieren, dann mit dem Steigungsdreieck weitere Punkte finden. Bei m = 2/3: 3 nach rechts, 2 nach oben.</li></ul>`,
  `<h3>${ic('bulb')}Merke</h3><ul><li><b>Nullstelle:</b> f(x) = 0 setzen und nach x auflösen. Der Graph schneidet dort die x-Achse.</li><li><b>Schnittpunkt</b> zweier Geraden: Terme gleichsetzen, x berechnen, dann y durch Einsetzen.</li><li>Gleiche Steigung und verschiedenes b: kein Schnittpunkt.</li></ul>`,
- `<h3>${ic('bulb')}Merke</h3><ul><li><b>Startwert</b> (Grundgebühr, Anfangshöhe, Füllstand am Anfang) → <b>b</b></li><li><b>Änderung pro Einheit</b> (pro km, pro Minute, pro Stunde) → <b>m</b>. Nimmt etwas ab, ist m negativ.</li><li>Ein Schnittpunkt bedeutet in Sachaufgaben: Beide Größen sind gleich groß, z. B. beide Tarife gleich teuer.</li></ul>`
+ `<h3>${ic('bulb')}Merke</h3><ul><li><b>Startwert</b> (Grundgebühr, Anfangshöhe, Füllstand am Anfang) → <b>b</b></li><li><b>Änderung pro Einheit</b> (pro km, pro Minute, pro Stunde) → <b>m</b>. Nimmt etwas ab, ist m negativ.</li><li><b>Startwert gesucht?</b> Einen bekannten Punkt in y = mx + b einsetzen und nach b auflösen.</li><li><b>Nullstelle</b> heißt in Sachaufgaben: Die Größe ist 0, z. B. Akku leer, Becken leer, Kerze abgebrannt. Dafür y = 0 setzen und nach x auflösen.</li><li>Ein <b>Schnittpunkt</b> bedeutet in Sachaufgaben: Beide Größen sind gleich groß, z. B. beide E-Scooter-Anbieter gleich teuer.</li></ul>`
 ];
 const EXPLORE=[
  function(h){
@@ -1415,19 +1468,19 @@ const EXPLORE=[
   draw();
  },
  function(h){
-  let A={g:9,p:.05},B={g:0,p:.15},t=60;
+  let A={g:1,p:.19},B={g:0,p:.29},t=15;
   const fld=(id,lab,val)=>`<label class="sl"><span style="font-weight:700;font-size:.9rem">${lab}</span><input id="${id}" class="inp" value="${dz(val)}" autocomplete="off"></label>`;
-  h.innerHTML=`<div class="ex-grid"><div class="ex-ctrl"><h2>Tarifrechner</h2><p>Zwei Handytarife: Gib Grundgebühr und Minutenpreis ein und vergleiche die Graphen.</p>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div style="display:grid;gap:6px;border-left:4px solid var(--sky);padding-left:10px"><b>Tarif A</b>${fld('ta-g','Grundgebühr in €',A.g)}${fld('ta-p','Preis pro Minute in €',A.p)}</div>
-    <div style="display:grid;gap:6px;border-left:4px solid var(--trail);padding-left:10px"><b>Tarif B</b>${fld('tb-g','Grundgebühr in €',B.g)}${fld('tb-p','Preis pro Minute in €',B.p)}</div></div>
-    ${sliderHTML('t','Minuten im Monat',0,200,5,60)}<p class="bigeq" id="e6-c" style="font-size:1rem"></p><p class="note" id="e6-s"></p></div><div id="e6-p"></div></div>`;
+  h.innerHTML=`<div class="ex-grid"><div class="ex-ctrl"><h2>Scooter-Rechner</h2><p>Zwei E-Scooter-Anbieter: Gib die Entsperrgebühr und den Preis pro Minute ein und vergleiche die Graphen. Die Entsperrgebühr ist der Startwert <i>b</i>, der Minutenpreis die Steigung <i>m</i>.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div style="display:grid;gap:6px;border-left:4px solid var(--sky);padding-left:10px"><b>Anbieter A</b>${fld('ta-g','Entsperren in €',A.g)}${fld('ta-p','Preis pro Minute in €',A.p)}</div>
+    <div style="display:grid;gap:6px;border-left:4px solid var(--trail);padding-left:10px"><b>Anbieter B</b>${fld('tb-g','Entsperren in €',B.g)}${fld('tb-p','Preis pro Minute in €',B.p)}</div></div>
+    ${sliderHTML('t','Fahrtdauer in Minuten',0,60,1,15)}<p class="bigeq" id="e6-c" style="font-size:1rem"></p><p class="note" id="e6-s"></p></div><div id="e6-p"></div></div>`;
   const draw=()=>{$('#o-t').textContent=t;const ca=A.g+A.p*t,cb=B.g+B.p*t;
     $('#e6-c').innerHTML=`A: ${money(ca)} &nbsp;·&nbsp; B: ${money(cb)}`;
-    let s='Die Geraden sind parallel. Ein Tarif ist immer günstiger.',pts=[{x:t,y:ca,cls:'a'},{x:t,y:cb}];
-    if(!near(A.p,B.p)){const x=(B.g-A.g)/(A.p-B.p);if(x>=0){s=`Bei ${dz(Math.round(x*10)/10)} Minuten kosten beide Tarife ${money(A.g+A.p*x)}.`;pts.push({x,y:A.g+A.p*x,cls:'g',label:'gleich teuer',anchor:'end',dx:-8})}else s='Die Geraden schneiden sich erst bei negativen Minuten. Ein Tarif ist immer günstiger.';}
+    let s='Die Geraden sind parallel. Ein Anbieter ist immer günstiger.',pts=[{x:t,y:ca,cls:'a'},{x:t,y:cb}];
+    if(!near(A.p,B.p)){const x=(B.g-A.g)/(A.p-B.p);if(x>=0){s=`Bei ${dz(Math.round(x*10)/10)} Minuten kosten beide Anbieter ${money(A.g+A.p*x)}. Kürzere Fahrten sind bei einem, längere beim anderen Anbieter günstiger.`;pts.push({x,y:A.g+A.p*x,cls:'g',label:'gleich teuer',anchor:'end',dx:-8})}else s='Die Geraden schneiden sich erst bei negativen Minuten. Ein Anbieter ist immer günstiger.';}
     $('#e6-s').textContent=s;
-    const ymax=Math.max(10,Math.ceil(Math.max(A.g+A.p*200,B.g+B.p*200)/10)*10);const gy=ymax>60?20:ymax>30?10:5;
-    $('#e6-p').innerHTML=plotSVG({xmin:0,xmax:200,ymin:0,ymax,gx:20,lx:40,gy,ly:gy,xlab:'min',ylab:'€',lines:[{m:A.p,b:A.g,cls:'a',label:'A',lx:190},{m:B.p,b:B.g,cls:'b',label:'B',lx:170}],segs:[{x1:t,y1:0,x2:t,y2:ymax,cls:'guide'}],points:pts});};
+    const ymax=Math.max(10,Math.ceil(Math.max(A.g+A.p*60,B.g+B.p*60)/5)*5);const gy=ymax>60?20:ymax>30?10:ymax>15?5:2;
+    $('#e6-p').innerHTML=plotSVG({xmin:0,xmax:60,ymin:0,ymax,gx:5,lx:10,gy,ly:gy,xlab:'min',ylab:'€',lines:[{m:A.p,b:A.g,cls:'a',label:'A',lx:57},{m:B.p,b:B.g,cls:'b',label:'B',lx:50}],segs:[{x1:t,y1:0,x2:t,y2:ymax,cls:'guide'}],points:pts});};
   [['ta-g',A,'g'],['ta-p',A,'p'],['tb-g',B,'g'],['tb-p',B,'p']].forEach(([id,o,k])=>$('#'+id).oninput=e=>{const n=parseNum(e.target.value);if(!isNaN(n)&&n>=0&&n<=100){o[k]=n;draw();}});
   $('#sl-t').oninput=e=>{t=+e.target.value;draw();};
   draw();
