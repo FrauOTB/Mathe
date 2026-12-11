@@ -893,7 +893,8 @@ function cs4(p){let h=Math.imul(p^0x5bd1e995,0x27d4eb2d);h^=h>>>15;h=Math.imul(h
 function encode(st){
   let p=0;while(p<4&&st.lv[2+p].key)p++;
   let prog;
-  if(p===4)prog=[2,3,4,5].every(i=>!st.lv[i].t)?356:352; /* 356: alle Etappen offen, keine Aufgaben erledigt (Lehrkraft-Ansicht) */
+  if(st.allOpen)prog=357; /* 357: alle Etappen offen, nichts erledigt, auch keine Schlüssel (Lehrkraft-Ansicht) */
+  else if(p===4)prog=[2,3,4,5].every(i=>!st.lv[i].t)?356:352; /* 356: alle Etappen offen, keine Aufgaben erledigt (Lehrkraft-Ansicht) */
   else{const t=st.lv[2+p].t,lo=t&((1<<PROG[p])-1),hi=t>>PROG[p];
     /* Etappe 6: die Typen 8 und 9 passen nur in die freien Werte 353 bis 355, wenn die Typen 1 bis 7 schon gemeistert sind */
     prog=(p===3&&lo===127&&(hi&3))?352+(hi&3):POFF[p]+lo;}
@@ -910,7 +911,8 @@ function decodeShort(s){
   let v=0n;for(const ch of s){const k=ALPH.indexOf(ch);if(k<0)return null;v=v*32n+BigInt(k);}
   v=((v*KAI)%M30)^KX;const pay=Number(v>>4n);if(cs4(pay)!==Number(v&15n))return null;
   const prog=Math.floor(pay/131072),xp=Math.floor(pay/1024)%128,mk=Math.floor(pay/64)%16,sk=Math.floor(pay/4)%16,dd=pay%4;
-  if(prog>356||mk>11)return null;
+  if(prog>357||mk>11)return null;
+  if(prog===357){const st=freshState();st.allOpen=true;st.cur=2;st.xp=xp*50;if(mk){st.mock.tries=1;st.mock.best=(mk-1)*10;}return st;}
   if(prog===356){const st=freshState();for(let k=2;k<6;k++)st.lv[k].key=true;st.cur=2;st.xp=xp*50;if(mk){st.mock.tries=1;st.mock.best=(mk-1)*10;}return st;}
   let p=0,extra=0;
   if(prog>352){p=3;extra=prog-352;}else{while(p<4&&prog>=POFF[p+1])p++;}
@@ -991,7 +993,7 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if
 function clearLocal(){try{localStorage.removeItem(LS);localStorage.removeItem('gipfelweg-merksaetze');}catch(e){}}
 
 const START=2; /* Einstieg bei den linearen Funktionen: Etappe 1 und 2 sind als Wiederholung frei */
-const unlocked=i=>i<=START||S.lv[i-1].key;
+const unlocked=i=>S.allOpen||i<=START||S.lv[i-1].key;
 const nextStage=()=>{for(let i=START;i<6;i++){if(!S.lv[i].key)return i;}return 6;};
 const typeDone=(i,j)=>!!(S.lv[i].t&(1<<j));
 const NROW=3;
