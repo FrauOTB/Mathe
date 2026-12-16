@@ -19,13 +19,14 @@ Ein Selbstlernpfad mit vier Stationen, einem Fachsprachentrainer und einem Lernp
 0. Start: Startklar?
 1. Was ist eine Elektrolyse? (Kathode und Anode, bewegliche Grafik zur Zinkiodid-Elektrolyse)
 2. Metallgewinnung durch Elektrolyse (Exkurs, Kupfer-Raffination)
-3. Korrosion von Eisen (Langzeitversuch „Rost-Detektive“ mit Eisenwolle)
+3. Korrosion von Eisen (Versuch „Rost-Detektive“ mit Eisenwolle als Zeitraffer-Animation über 48 Stunden)
 4. Korrosionsschutz durch Elektrolyse (Eisenwolle verzinken)
 5. Ziel: Erklär-Reel (60–90 s, 9:16, Gruppen mit 3–4 Personen), alternativ Karussell-Post
 
 ### Funktionen
 
-- **Freischalten.** Jede Station öffnet sich, wenn in der Station davor zwei Freischalt-Aufgaben richtig gelöst sind. Der Rostversuch aus Station 3 bleibt immer sichtbar, damit er rechtzeitig angesetzt werden kann.
+- **Freischalten.** Jede Station öffnet sich, wenn in der Station davor zwei Freischalt-Aufgaben richtig gelöst sind.
+- **Zeitraffer Rostversuch.** Die vier Gläser der Rost-Detektive rosten in 24 Sekunden durch 48 Stunden, mit Tag und Nacht, Zeitregler, Haltepunkten (0, 6, 24, 48 h) und Rost-Anzeige je Glas. Der Versuch muss nicht mehr angesetzt werden.
 - **Interaktive Übungen.** Beschriften und Sortieren durch Ziehen oder Antippen, Selbstcheck-Fragen und Häkchen-Listen.
 - **Fachsprachentrainer.** Fachwörter zum Umdrehen, Lückentexte und Satzbausteine.
 - **Speichercode.** Der Fortschritt wird im Browser gespeichert. Mit dem Speichercode (z. B. `36J2-S222-2222-2K`) geht es auf jedem Gerät an der richtigen Station weiter. Storyboard-Texte sind nicht im Code enthalten.

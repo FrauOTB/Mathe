@@ -373,6 +373,23 @@ h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 .savebox .btn.ghost{background:var(--bg);color:light-dark(#1f7f74,#5fd3c3);border-color:currentColor}
 .svgo{display:inline-block;margin-top:8px;font-weight:800}
 
+/* Zeitraffer Rost */
+.rostzr{border:3px solid var(--cusoft);border-radius:18px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.rzhead h4{margin:0 0 4px}
+.rzfig svg{display:block;width:100%;height:auto;border-radius:14px;border:2px solid var(--line);margin-top:10px}
+.rzctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.rzslide{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;flex:1 1 180px}
+.rzslide input{flex:1;accent-color:var(--cu);min-width:0}
+.rzstops{display:flex;gap:6px;flex-wrap:wrap}
+.rzstop{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--cu);background:var(--bg);color:var(--cu);border-radius:99px;padding:5px 12px;min-height:36px;cursor:pointer}
+.rzstop:hover{background:var(--cusoft)}
+.rzmeters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px;line-height:1.25}
+@media(max-width:600px){.rzmeters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rzmeters>div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.rzmeters span{color:var(--quiet)}
+.rzmeters i{display:block;height:10px;border-radius:99px;background:var(--cusoft);overflow:hidden}
+.rzmeters em{display:block;height:100%;width:0;background:linear-gradient(90deg,#d07a35,#8f3f17);border-radius:99px}
+.rzmeters small{font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -592,18 +609,17 @@ const S=[
 {id:"s0",nr:"Start",title:"Startklar?",icon:"i-start",short:"Startklar",
  goals:["Du weißt, was du in diesem Lernpfad lernst und was du am Ende herstellst.","Du frischst dein Wissen zur Redoxreihe auf."],
  info:`<p>In der letzten Einheit hast du gelernt: Unedle Metall-Atome geben Elektronen an Ionen edlerer Metalle ab. Diese Reaktionen laufen <b>freiwillig</b> ab. Jetzt geht es um die Frage: Kann man auch Reaktionen „gegen die Redoxreihe“ ablaufen lassen?</p>
- <div class="merk">Setzt gleich in der ersten Stunde Versuch 1 (Rost-Detektive) an. Er braucht mindestens einen Tag. <a href="#exp-rost">Zum Rostversuch</a></div>
+ <div class="merk">Den Rostversuch (Versuch 1: Rost-Detektive) müsst ihr nicht selbst ansetzen: In Station 3 seht ihr ihn im Zeitraffer.</div>
  <p><b>So arbeitest du:</b> Jede Station hat Lernziele, eine Info, Experimente, Aufgaben in drei Niveaus und einen Selbstcheck. Hake ab, was du geschafft hast.</p><p><b>Freischalten:</b> Die Stationen öffnen sich nacheinander. Löse in jeder Station mindestens 2 Freischalt-Aufgaben richtig – dann geht die nächste Station auf. Die Fachsprache und das Erklär-Reel kannst du jederzeit ansehen.</p>`,
  legend:true,
  exp:[],
  tasks:[[1,"Notiere drei Metalle aus der Redoxreihe – ein edles und zwei unedle."],[2,"Formuliere die Gleichung für die freiwillige Reaktion von Zink mit Kupfer-Ionen. Was wird oxidiert, was reduziert?"],[3,"Vermute: Wie könnte man erreichen, dass Kupfer-Atome Elektronen an Zink-Ionen abgeben?"]],
  quiz:[["Welche Reaktion läuft freiwillig ab?",["Zn + Cu²⁺ → Zn²⁺ + Cu","Cu + Zn²⁺ → Cu²⁺ + Zn"],0,"Zink ist unedler als Kupfer und gibt freiwillig Elektronen an Kupfer-Ionen ab."],
        ["Was passiert bei einer Oxidation?",["Elektronen werden aufgenommen","Elektronen werden abgegeben"],1,"Oxidation = Elektronenabgabe."]],
- checks:["Ich habe die Startaufgaben bearbeitet.","Versuch 1 (Rost-Detektive) ist angesetzt.","Mein Lernjournal hat Namen und Startseite ausgefüllt."]},
+ checks:["Ich habe die Startaufgaben bearbeitet.","Ich weiß, wie ich mit dem Speichercode an der richtigen Stelle weitermache.","Mein Lernjournal hat Namen und Startseite ausgefüllt."]},
 {id:"s1",nr:"Station 1",title:"Was ist eine Elektrolyse?",icon:"i-cell",short:"Was ist das?",
  goals:["Du nennst die drei Voraussetzungen für eine Elektrolyse.","Du beschreibst, was an der Kathode (Minuspol) und an der Anode (Pluspol) passiert.","Du stellst Teilgleichungen für die Elektrolyse von Zinkiodid auf."],
- info:`<div class="hint"><svg><use href="#i-rust"/></svg><span><b>Schon angesetzt?</b> Der Rostversuch aus Station 3 braucht mindestens einen Tag. Setzt ihn jetzt an, damit ihr ihn später auswerten könnt: <a href="#exp-rost">zum Rostversuch „Rost-Detektive“</a></span></div>
- <p>Zink und Iod reagieren freiwillig und heftig zu Zinkiodid: <span class="eq">Zn + I₂ → ZnI₂</span>. Bei einer <b>Elektrolyse</b> wird diese Reaktion mit elektrischer Energie umgekehrt. Aus Zinkiodid-Lösung entstehen wieder Zink und Iod. Eine Elektrolyse ist also eine <b>erzwungene Redoxreaktion</b>.</p>
+ info:`<p>Zink und Iod reagieren freiwillig und heftig zu Zinkiodid: <span class="eq">Zn + I₂ → ZnI₂</span>. Bei einer <b>Elektrolyse</b> wird diese Reaktion mit elektrischer Energie umgekehrt. Aus Zinkiodid-Lösung entstehen wieder Zink und Iod. Eine Elektrolyse ist also eine <b>erzwungene Redoxreaktion</b>.</p>
  <div class="zia" id="zia"></div>
  <h4 style="margin-top:12px">Drei Voraussetzungen</h4>
  <div class="req"><div><b>Gleichspannungsquelle</b>Batterie oder Netzgerät. Sie „pumpt“ Elektronen vom Pluspol zum Minuspol.</div><div><b>Zwei Elektroden</b>Leiter, die in den Elektrolyten tauchen, z. B. Graphitstäbe.</div><div><b>Elektrolyt</b>Lösung oder Schmelze mit frei beweglichen Ionen.</div></div>
@@ -666,7 +682,7 @@ const S=[
  <div class="eqbox"><span class="pos">Oxidation:</span><span class="eq">Fe → Fe²⁺ + 2 e⁻</span><span class="neg">Reduktion:</span><span>Sauerstoff nimmt mit Wasser die Elektronen auf.</span></div>
  <p>Aus den Eisen-Ionen entsteht in weiteren Schritten <b>Rost</b> (vereinfacht: wasserhaltiges Eisenoxid). Rost ist porös und bröckelt ab. Darum schützt er das Eisen darunter nicht, und es rostet immer weiter. Zink und Aluminium bilden dagegen eine dichte, fest haftende Oxidschicht.</p>
  <div class="merk">Eisen rostet nur mit Wasser und Sauerstoff. Salz beschleunigt die Korrosion.</div>`,
- exp:[{id:"exp-rost",t:"Versuch 1: Rost-Detektive (Langzeitversuch)",d:"10 min ansetzen · nach 1–2 Tagen auswerten",
+ exp:[{id:"exp-rost",t:"Versuch 1: Rost-Detektive im Zeitraffer",d:"So ist der Versuch aufgebaut · den Verlauf über 48 Stunden siehst du unten im Zeitraffer",after:'<div class="rostzr" id="rostzr"></div>',
    mat:["4 Reagenzgläser im Ständer, 1 Stopfen","4 kleine Bäusche Eisenwolle (je etwa haselnussgroß), fettfrei","Trockenmittel (z. B. Kieselgel), abgekochtes und abgekühltes Wasser, etwas Speiseöl","Leitungswasser, Kochsalzlösung, Glasstab zum Hineinschieben"],
    steps:["Glas 1: trockene Eisenwolle + Trockenmittel, mit Stopfen verschließen (trocken).","Glas 2: Eisenwolle ganz in abgekochtes Wasser drücken, Ölschicht darauf (Wasser ohne Luft).","Glas 3: Eisenwolle mit Leitungswasser anfeuchten, Wasser abgießen (Wasser + Luft).","Glas 4: Eisenwolle mit Kochsalzlösung anfeuchten, Lösung abgießen (Salzwasser + Luft).","Beschriften, stehen lassen, nach einigen Stunden und nach 1–2 Tagen vergleichen und fotografieren."],
    safe:"Schutzbrille und Handschuhe: Eisenwolle splittert. Nach dem Versuch Hände waschen.",
@@ -680,7 +696,7 @@ const S=[
  quiz:[["In welchem Glas rostet die Eisenwolle am stärksten?",["Trocken mit Trockenmittel","Abgekochtes Wasser mit Öl","Salzwasser mit Luft"],2,"Wasser, Sauerstoff und Salz zusammen beschleunigen das Rosten."],
        ["Was passiert mit dem Eisen beim Rosten?",["Es wird oxidiert","Es wird reduziert"],0,"Eisen-Atome geben Elektronen ab: Fe → Fe²⁺ + 2 e⁻."],
        ["Warum rostet Eisen unter Rost weiter?",["Rost ist porös und bröckelt ab","Rost zieht Elektronen an"],0,"Die lockere Rostschicht lässt Wasser und Sauerstoff durch."]],
- ia:["sort3"],checks:["Versuch 1 angesetzt und nach 1–2 Tagen ausgewertet","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]},
+ ia:["sort3"],checks:["Zeitraffer zu Versuch 1 angesehen und ausgewertet","Mindestens zwei Aufgaben bearbeitet","Selbstcheck gemacht"]},
 {id:"s4",nr:"Station 4",title:"Korrosionsschutz durch Elektrolyse",icon:"i-shield",short:"Korrosionsschutz",
  goals:["Du erklärst, wie man Eisen durch Galvanisieren mit einer Metallschicht überzieht.","Du begründest mit der Redoxreihe, warum Zink Eisen auch bei Kratzern schützt."],
  info:`<p>Eisen kann man schützen, indem man Wasser und Sauerstoff fernhält: mit Lack, Öl, Kunststoff – oder mit einer Schicht aus einem anderen Metall. Solche Metallschichten bringt man oft durch Elektrolyse auf. Das nennt man <b>Galvanisieren</b>.</p>
@@ -739,10 +755,10 @@ const unlockHTML=s=>{const q=UNL[s.id];if(!q)return"";const nxt=NAMES[ORDER[ORDE
 
 
 /* Stationen rendern */
-const expHTML=x=>`${x.id?`<p class="alwaysnote always">Diesen Versuch kannst du schon jetzt ansetzen, auch wenn die Station noch gesperrt ist:</p>`:""}<details class="exp${x.id?" always":""}" open${x.id?` id="${x.id}"`:""}><summary><svg><use href="#i-flask"/></svg><span class="t">${x.t}<span class="d">${x.d}</span></span></summary>
+const expHTML=x=>`<details class="exp" open${x.id?` id="${x.id}"`:""}><summary><svg><use href="#i-flask"/></svg><span class="t">${x.t}<span class="d">${x.d}</span></span></summary>
 <div class="expbody"><div><h4>Material</h4><ul>${x.mat.map(m=>`<li>${m}</li>`).join("")}</ul><div class="safe"><b>Sicherheit:</b> ${x.safe}</div></div>
 <div><h4>Durchführung</h4><ol class="steps">${x.steps.map(m=>`<li>${m}</li>`).join("")}</ol></div>
-<div class="obs"><b>Das solltest du sehen:</b> <span class="hideobs"><button class="btn ghost" type="button">Erst selbst beobachten, dann aufdecken</button><span hidden>${x.obs}</span></span></div></div></details>`;
+<div class="obs"><b>Das solltest du sehen:</b> <span class="hideobs"><button class="btn ghost" type="button">Erst selbst beobachten, dann aufdecken</button><span hidden>${x.obs}</span></span></div></div></details>${x.after||""}`;
 const quizHTML=(s)=>`<div class="quiz"><h4 style="margin:0">Selbstcheck</h4>${s.quiz.map((q,i)=>`<div class="q" data-a="${q[2]}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" aria-live="polite" data-why="${q[3]}"></div></div>`).join("")}</div>`;
 const FACE=(c,m)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.6"/><circle cx="7" cy="8" r="1.1" fill="${c}"/><circle cx="13" cy="8" r="1.1" fill="${c}"/><path d="${m}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 const FEELS=[["g","#2f9e5b","M6.3 11.8 Q10 15.4 13.7 11.8","Kann ich!"],["y","#e0a21a","M6.5 13 H13.5","Fast!"],["r","#e0533d","M6.3 14.2 Q10 10.8 13.7 14.2","Brauche Hilfe"]];
@@ -931,6 +947,85 @@ try{const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe
 setRun(!reduce);raf=requestAnimationFrame(loop);
 })();
 
+
+/* Zeitraffer: Rost-Detektive (Station 3) */
+(()=>{const box=document.getElementById("rostzr");if(!box)return;
+const NS="http://www.w3.org/2000/svg",H=48,SPEED=2;/* 2 Stunden pro Sekunde */
+const G=[{x:140,lab:["Glas 1","trocken"],r:h=>0},
+ {x:290,lab:["Glas 2","Wasser ohne Luft"],r:h=>0},
+ {x:440,lab:["Glas 3","Wasser + Luft"],r:h=>Math.max(0,Math.min(1,(h-4)/44))*0.62},
+ {x:590,lab:["Glas 4","Salzwasser + Luft"],r:h=>h<1?0:Math.min(1,1-Math.exp(-(h-1)/15))}];
+box.innerHTML=`<div class="rzhead"><h4>Zeitraffer: Rost-Detektive</h4><p class="note">48 Stunden in 24 Sekunden. Halte bei 6 h, 24 h und 48 h an und notiere in deinem Lernjournal, was du in jedem Glas siehst.</p></div>
+<div class="rzfig"><svg viewBox="0 0 720 400" role="img" aria-label="Zeitraffer: vier Reagenzgläser mit Eisenwolle über 48 Stunden"><defs>
+<linearGradient id="rzglass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".25" stop-color="#ffffff" stop-opacity=".1"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".45"/></linearGradient>
+<clipPath id="rzclip"><rect x="-33" y="0" width="66" height="250" rx="33"/></clipPath></defs>
+<rect id="rzsky" x="0" y="0" width="720" height="400" fill="#dff1fb"/>
+<g id="rzsun"><circle r="18" fill="#ffd34d"/></g><g id="rzmoon" opacity="0"><circle r="14" fill="#f3f0d8"/><circle cx="6" cy="-4" r="12" fill="#2b3a55" id="rzmoonc"/></g>
+<rect x="30" y="318" width="660" height="18" rx="6" fill="#b5864f"/>
+<g id="rztubes"></g>
+<rect x="30" y="88" width="660" height="16" rx="6" fill="#c89a63" opacity=".95"/>
+<g font-family="Inter,Arial,sans-serif" font-weight="800"><rect x="560" y="18" width="142" height="44" rx="12" fill="#1e2a36" opacity=".85"/>
+<text id="rzclock" x="631" y="47" text-anchor="middle" font-size="20" fill="#fff">0 h</text></g>
+</svg></div>
+<div class="rzctl"><button class="btn" type="button" id="rzplay">Start</button><button class="btn ghost" type="button" id="rzreset">Von vorn</button>
+<label class="rzslide">Zeit <input type="range" id="rzt" min="0" max="${H}" step="0.5" value="0" aria-label="Zeit in Stunden"></label>
+<span class="rzstops">${[0,6,24,48].map(h=>`<button type="button" class="rzstop" data-h="${h}">${h} h</button>`).join("")}</span></div>
+<div class="rzmeters">${G.map((g,i)=>`<div><b>${g.lab[0]}</b><span>${g.lab[1]}</span><i><em id="rzm${i}"></em></i><small id="rzl${i}">kein Rost</small></div>`).join("")}</div>`;
+const g=id=>box.querySelector("#"+id);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const tubes=g("rztubes"),SP=[],TINT=[],WOOLT=[];
+G.forEach((G0,i)=>{const t=mk("g",{transform:`translate(${G0.x} 60)`},tubes);
+ const inner=mk("g",{"clip-path":"url(#rzclip)"},t);
+ mk("rect",{x:-33,y:0,width:66,height:250,rx:33,fill:"#eef7ff"},inner);
+ const woolY=i===1?180:i===0?150:175;
+ if(i===0){for(let k=0;k<40;k++)mk("circle",{cx:-26+rnd()*52,cy:205+rnd()*40,r:4+rnd()*2,fill:["#4f8fd8","#7fb2ea","#3a74c0"][k%3]},inner)}
+ if(i===1){mk("rect",{x:-33,y:62,width:66,height:200,fill:"#b9dcf7"},inner);mk("rect",{x:-33,y:52,width:66,height:12,fill:"#f2d675"},inner)}
+ if(i>=2){TINT[i]=mk("rect",{x:-33,y:224,width:66,height:30,fill:i===3?"#d9ecf5":"#cfe6f8"},inner)}
+ /* Eisenwolle */
+ const wool=mk("g",{},inner);
+ for(let k=0;k<26;k++){let x=-22+rnd()*44,y=woolY-26+rnd()*52,d=`M${x.toFixed(1)} ${y.toFixed(1)}`;
+  for(let s=0;s<4;s++){x=Math.max(-25,Math.min(25,x+(rnd()-.5)*26));y=Math.max(woolY-32,Math.min(woolY+32,y+(rnd()-.5)*22));d+=` Q${(x+(rnd()-.5)*14).toFixed(1)} ${(y+(rnd()-.5)*14).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`}
+  mk("path",{d,fill:"none",stroke:k%3?"#8d969e":"#6f7880","stroke-width":1.6,"stroke-linecap":"round"},wool)}
+ WOOLT[i]=mk("ellipse",{cx:0,cy:woolY,rx:27,ry:33,fill:"#9a4a1c",opacity:0},inner);
+ SP[i]=[];for(let k=0;k<46;k++){const a=rnd()*6.283,rr=Math.sqrt(rnd());
+  const c=mk("circle",{cx:(Math.cos(a)*rr*25).toFixed(1),cy:(woolY+Math.sin(a)*rr*30).toFixed(1),r:(1.6+rnd()*3.2).toFixed(1),fill:["#b5541f","#c8692a","#8f3f17","#d07a35"][k%4],opacity:0},inner);
+  SP[i].push({c,th:rnd()})}
+ if(i>=2){for(let k=0;k<5;k++)mk("circle",{cx:-20+rnd()*40,cy:woolY+38+rnd()*8,r:2+rnd()*2,fill:"#9ccbee",opacity:.8},inner)}
+ mk("rect",{x:-33,y:0,width:66,height:250,rx:33,fill:"url(#rzglass)"},t);
+ mk("rect",{x:-33,y:0,width:66,height:250,rx:33,fill:"none",stroke:"#8fb9de","stroke-width":3},t);
+ if(i===0)mk("rect",{x:-27,y:-14,width:54,height:26,rx:5,fill:"#a0673a"},t);
+ mk("rect",{x:-52,y:300,width:104,height:30,rx:15,fill:"#ffffff",opacity:.92},t);const lab=mk("text",{y:321,"text-anchor":"middle","font-family":"Inter,Arial,sans-serif","font-weight":800,"font-size":16,fill:"#1e2a36"},t);lab.textContent=G0.lab[0];
+});
+const lvl=r=>r<.04?"kein Rost":r<.3?"wenig Rost":r<.65?"deutlich Rost":"viel Rost";
+let h=0;
+const draw=()=>{const day=Math.floor(h/24)+1,hr=(h+8)%24;/* Start um 8 Uhr morgens */
+ g("rzclock").textContent=`${Math.round(h)} h · Tag ${Math.min(day,2)}`;
+ const sunUp=hr>=6&&hr<20,f=sunUp?(hr-6)/14:((hr+24-20)%24)/10;
+ const sx=40+f*480,sy=150-Math.sin(f*Math.PI)*110;
+ g("rzsun").setAttribute("transform",`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);g("rzsun").setAttribute("opacity",sunUp?1:0);
+ g("rzmoon").setAttribute("transform",`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);g("rzmoon").setAttribute("opacity",sunUp?0:1);
+ const night=sunUp?Math.max(0,1-Math.min(hr-6,20-hr)/1.5):1;
+ const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+ const c=mix([223,241,251],[43,58,85],Math.max(0,Math.min(1,night)));
+ g("rzsky").setAttribute("fill",`rgb(${c})`);g("rzmoonc").setAttribute("fill",`rgb(${c})`);
+ G.forEach((G0,i)=>{const r=G0.r(h);
+  SP[i].forEach(s=>s.c.setAttribute("opacity",r>s.th?Math.min(1,(r-s.th)*6).toFixed(2):0));
+  WOOLT[i].setAttribute("opacity",(r*.45).toFixed(2));
+  if(TINT[i])TINT[i].setAttribute("fill",`rgb(${mix(i===3?[217,236,245]:[207,230,248],[196,120,60],r*(i===3?.75:.4))})`);
+  g("rzm"+i).style.width=(r*100).toFixed(0)+"%";g("rzl"+i).textContent=lvl(r)});
+ g("rzt").value=h};
+let run=false,last=0,vis=true;
+const setRun=r=>{run=r;g("rzplay").textContent=r?"Pause":(h>=H?"Nochmal":"Start");g("rzplay").setAttribute("aria-pressed",r)};
+const loop=t=>{const dt=Math.min(.1,(t-last)/1000||0);last=t;if(run&&vis){h=Math.min(H,h+dt*SPEED);draw();if(h>=H)setRun(false)}requestAnimationFrame(loop)};
+g("rzplay").addEventListener("click",()=>{if(!run&&h>=H)h=0;setRun(!run)});
+g("rzreset").addEventListener("click",()=>{h=0;draw();setRun(true)});
+g("rzt").addEventListener("input",e=>{h=+e.target.value;setRun(false);draw()});
+box.querySelector(".rzstops").addEventListener("click",e=>{const b=e.target.closest(".rzstop");if(b){h=+b.dataset.h;setRun(false);draw()}});
+try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(box)}catch(e){}
+draw();setRun(false);requestAnimationFrame(loop);
+})();
+
 /* Video-Checkliste */
 const MUST=["Drei Voraussetzungen: Gleichspannungsquelle, zwei Elektroden, Elektrolyt mit frei beweglichen Ionen","Aufbau mit Minuspol und Pluspol","Ionen wandern sichtbar zu den Polen (Teilchenebene)","Reduktion am Minuspol und Oxidation am Pluspol, mit Teilgleichungen","Erzwungene Reaktion: Es wird elektrische Energie gebraucht","Ein Anwendungsbeispiel","Hochformat, 60–90 Sekunden, Text-Overlays"];
 document.getElementById("must").innerHTML=MUST.map((m,i)=>`<label class="chk"><input type="checkbox" id="vid-m${i}" ${store[`vid-m${i}`]?"checked":""}><span>${m}</span></label>`).join("")+VIDEO.checks.map((c,i)=>`<label class="chk"><input type="checkbox" id="vid-c${i}" ${store[`vid-c${i}`]?"checked":""}><span><b>${c}</b></span></label>`).join("");
@@ -964,7 +1059,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".u
 document.addEventListener("click",e=>{const m=document.getElementById("lkmsg");
  if(e.target.id==="lkbtn"){store.unlockAll=true;save();applyLocks();progress();m.textContent="Alle Stationen sind auf diesem Gerät freigeschaltet."}
  if(e.target.id==="lkoff"){delete store.unlockAll;save();applyLocks();progress();m.textContent="Sperren wieder aktiv."}});
-const LKD={"s":"TxqBfxiNou0GzapAzPcslQ==","i":"CviZDJ38i+i208SD","c":"wvaS22Vhks0OoKfcfStXDNW0J+WOaS4xK2kJ11dXaXNDg/h9OjnrWAtZCAoEN7w5yK9TX2h+PLjRavSJH5loWJNXPxr8lowEmCZBJpRRmBUxXI+4qtq32x9tXv/wKQzF0G9NvnCj6jUiI455gxb4wGaFuX6NYFL7mHtGrFl+Z4Kn6pxCcxWdRMdwqo9pwRiHjhvRQ9/wuM7JaDAMbHaARrIKx7jaw2rokWLbwp2eEiFZpRgesnrM7FE/dW0W7jZ/PHluxZbP0+P4mRZnbwSV58v65fP0lkVFWaN/GOKyH83jWZ6jAQ6Kn6EIetIylKtBXCnG4zUPtPZ18mdjXqW+AB7i6B9Dy0Ow2hlK92vm4FThois7FkLanxG9bAhQ9/pgnE1K4BcjrrLW+UL385rLxoPgalZVMe17+HqBfvuoE5bD7z/1YL/4Vx6NWYEblyDFLoM9YsStGXVlgaQoq0cOxWcuxHVdWuZmDcptxfPZlSXqxMOVEeA/QV1J++FPJZ2fP11AxFIzDFKVlLtOhenup4KflmbaFCEf/x94I60fUu5U6ynab0BVRpmTTsV/aUBKOCMhNk0S93N5DxQghTzKWioaBP/OIST1GsPtgKAOJbKWVeishvOAb6KKGOc35+Q3qIghh/vrQJb8UfO4ShqjV3z105QueRGfq/5gEEoQtF/pgJvi72YZdh071MOYaQj6hseXzFEn3XX7bQZESnb+OYht96ZfySPbrYpwO9r1yniYXEQ5QQyJKoVA7oVgnZ4NOYjdUlYBdPZSE4c8LOIoZxhpkrsCkODoLm4guc/DuNbBOjDUQpOMsCSWnxmIGA146ZYXzBND4UhxW6E6Cfnm15ZVUHeGWLYplrWWkBjMFnDGlX8Idn8e72rTIHoYBbIJB3joIAznOxvV0ip03WjTkr2FhIRQbAZAfu6xPA1W8fWmtN5auK7U8BSnY0LAl2FtVo69QJkmsoS4DtV18H4cPbU8rnWOdoggODFCM9gmtKEdeLEvQlWzOwgvbz7SpDDFi5RKOvIMFTFChXCjRF7PmxIZSE1C2HoXH9ZNtWHVsZ85iIy3T9wtZ6OPFfTxRU8/gbZbf9j3VD18e4keyRL+f+oU8y7RFqFamOQkt2QnLveHxLyTOj2PKwHONGlUZxVg/+NFPuQ348lPm0mdf7TqzMlrD8l9l0yUqoQralSGZAWg6zGPHCnDrV3v9YH0w/NkLxPegf45fI/TKr8hwBcOmLkkjbG1HuVBWZpJJhJrVVPeCMNGCh3I9eoiV2Lrjfqorz7XFQ30xOyZmeLasZPYcAvedgcBvoOp3yb9dP9I5BVSJUClzMXby8FTl59H4iT4Qlfsnlgi//kB+hcZ/aW2em8YkJm0595OTAityA8dxr0F9OKF+hhHYYlFXNz4pjycj2WHK8HIlarBxJS2iIwieUMxFUAVgbyGKqOmxDioVmfP479UjyYdI/rrPpI8Zg8E+3/iaIMbCAyFSA0Mvcj4AIwr08kLPA8X4zVOCgbtPtlpoIGGMnzf5xpUMqqFSw/YOLNtL8ZTPwcDg3NVEiLKgiSlci5762kvsq1opVYemY7BtUuGVgbkf2dhV2DUElGVWLA87zv03jwj6iHAgb3oLDR68EoYZrTcJB6gpT3SpDeAHtOW+Q4BJ8Gy6DGZzRI6muYZ9lfGfVqNZdt4Bj7oUpoMujBfbWSGInbtZSPYxhlQO2sMOXTIv6enzP2kVpZMpbzptIoupRTHxxnXxeajIy8CLupbYVOJZZtL/gMieaTlsUuFwUPpNZI8wov+rwKlMwzCWDhXDFfNdZwV29mKJrgMJMKW5r0WSSgqtTxXBhsjeBY/xYBz/73dsZiOY5it5pmoWx6vb86CS9Y4RH81fOkitQDri/0+kcqeR2nAot9i/hFs06k1Y3oMVVTva4QvxEJBYXoTPl80InYRAvYvDrVnNYtP0QLBwoCsPACv7XVvpcqRCcXUOAcmmWi75EuoTa0dpd77czKC4Njydce/3fa1QJtMt/iNOu6rZ0ZKP4t03U+iaukIajjxbTj7qxTAhI3UFC1XprucWVjdwh5CCLh93oKectQGj2gY5YKX2IS90dT7m5AGeruzR79gLpkNafbP4el74Hok7o55/C2q/NTA4S0+AME8m8PqdpOTw9WEH5lhPzbdWb4XMiFwfNM+RKHe5LPLCXh4pkl1Vd1tW6u5K03VQWYErc/S4XgWjFyVw2kWp5QouPrSfSKhVSBZQL8jlZZm/A1QM4mLE2wW5GbPc/YqnD8C/+V+fGOPQsI9OtEqlpwiGIqOI0cJv6Tw5i7QsXJcCHVHVqZTe6Yn5yGuTUyD6cbO6IJW/PdM+/WcZ4C2ZW7JU69LvgCps4Gm0x8iEvEGzYYdrgvBthH33ChMft81M8yddnFDyEkgP1Qbed/h9iyBK/D9X7AyQ8hUrlQa95ogmAUZZjL4GWuVPX89+4Aw/2jLny2hRBAVDht5HGpbKWxULk1lvJIYGYy3cA59x41T/UyIRRkX1hEbJjASRpwjyqSzPyYTPLsuevlD3MKlu0snHoV2NMPoY8kbJH4oMMmwD2FRWtF1VSOpF6TR/XqNnJWpOBe37gC/RPo6Sf0awKGZoy085A0fg5H8N9cpVH9StnM6XkuICj/ectKsD3HYt/DlAecQb0ZQAn7CSEJYCWFrxVAKqgAdWm/jGWFm/SVEil3JQvqFYEK21/gYaEKYEfxrDI5Yfg2ac2A92cNeObPOZ7qdFNzTg31p+56MSVlzBUrUCX8VbXKqF7fN0rYK9/u1BC9D1YkytNiAnrAzLzC2M1BqAuwAvpsRK/G3yydH3qH8y5Wd1IGi2XKIPM6yWQU9lapVm8d4wqDUZd2KHrI9R58/MBDi2U5MpTcrW3R1qxEDAbNW32t+dupEXgXvt3+aU6JUNYDRMrcZ9f9oLPbB3DyKPLDeIyc4K8ywvqujUQNIWu4kOVMhVOp+31+Vv+Sg+/0KB2MzCwTosCYselAXfT50rPDPjRD4LjHRU/UVjsiErZQZnB/+rMYV5zXkXhgxUeEv9fTyPT6ryLgayzgVLiUDt4IvrWQabrH7zSmq6oXDRC2iruExgLPZuuhWfzEwKAwrRloP12Yuh6poyKYMHmOyGmWVHIbLKG7cmR/OzJLPfvZr712gduq4upz3KrOF+GdxfXSW/PF8owcZJ6iDwc6DS342uYeJM1MOaz7JbJKM5olGF5/lnfMW72zatp4Gr5Ze7+yvexzypICQufhFaU3V1dVtdjYhu5Ic2b5vjGhXSL39pdWOS6wpvF+KsCLPE1R4EEHgIC20kPlFXf6uygkVEILPO+U0aktt8vdJA8dNLLtNdm6kgJSoid2/GZLzclwjS5c7mLYxg/OFiOGK9ANogluGxaKp+JVyBRI16exZOmr+HFXW9spXAoFBkVC0W++Ym7R7742kWEJp47CVj3sTyWuz0SvqXQOJPI6b+5p7g6GdjU2+FWUkD/ulSZO8KSTX15+zaQ/8nyV2bbbAWcFFzsH8g5UOvxWLJtpHpFC3bUGMRkttMr7XWAn2e9+TtaBCky0AkBPA4OSGMfxyTfwM+d8leODfl9SMTsBZrkwb1Kxb1+ZamMhUHTfLZT1iZWl6YnmzIs2v5Bono2d0Xi38WxtIPehzZy7d6OHKwOqY9i9MBdSERGvjUTKrAFfyzA5QuE9NCFQ3QQ3sJIaQAo4sdMgKJdcRJnYg8LqJ1Zj/yNTNTZWL6L1zwVkN4Ixy2Xudral/fCeIWGXVGltG5jaorVwqHbOgWHuuB0LKa/+bOIaPqBqmocx+a69/DO1mssRE8fKK/nUtLAgrsayJDHlYAJ3i8utSNAJ8oq35KxeJ7UTaiJz8uxSDDOihZg+ZMAZ8IwUeTmgMnwGml/fQ4ZHV0LGQJSV9op2lQ8Dqzos8Ek5ZOwld+fq0AqhSq8g+a91rS66ft2iuk5eulilZjeQ4PBSvj28U2HcbzkTQuEZmdD9oQpC56QjgRuuJ1t5zTe5JpdytqbaS4RUiOU8hmvEE5wAfX9yqAiIrs66ndG8dxAb8whtRvFtIIGlOaGJH8lV5xHKXFOd4c3nputGc5A/jBSfH9G6mNaRE2GAp+BvwIVdKZ+nN/cn5SvotdQ7rYPTvBqYHbmaJnJCzHs4Ss61hT+BFw0TvKHyPbBw8iAoobc1AQ578GTrdZzL7uPCl4NclahLm5wJ/MLR7Yw14oQDuL5Fd5lKbs0iFx4D7AqKHjmDwfjiSAQD9w68BeuFOa7fHS7FfDTAId/mhTd+0dT8OUgjHmrOcw7EieufbVF8DGWxaLCp+LrsTuULIIM8U94vqCi1Y9glw/7HS/9wVrBwvq3NEaT9Gmv+E9Ef8KCBQAPgZJs360XwWlnZrUSTjRmkFF2r9qc87BYt/u0Ntv56QyGO618SHIVIwz6mVLMwMOw7OJ22pLnL5FsQRBm4HPcilbriqlYKsztqSCuPn56Vu1xs3lfXR+SxgEPtsjKjuOLAABfaqyq9I2gK2gg62d1AWkrxTVKTY5hfr7WKHRf/45hWBDblNeJNav8udpSPT55IQz3GMZAwXm8k6S7fq8E40L8ubvFxEfO1YlMrWthonQMOUNUIu0wTVqm9W7hLRcQ2jKV0FseJrdSe9wzaqh6SOt5pui1J5l5Wt0sYqsRP0wkXpbOK3WlIqs/26EtvEjzGTwTq2MJr0tBna4JJAmsLFlcLxWOZrR9q741LAypDA4sGhV8TFOBlYPbGj9IieDrDfPni1GmZ1zYEK0kY4264+H6Y7jY84RJeYZFUAHBk0eN6W2ehnfCf+J/9o/vndFx0wCDVWTQB6mC56GuLx+zygp/Syyc57bW2tyku0i35718NyaHxV5H9MRknh/zhqOx4iuwkfIgR8J18cg6FnsbusTZIZe0Tj8Lb7paJg6uVwyLmEhJIAB7naoEKxjXP5K3ny5/Wt8wm6CkLVpKIJQnpuQLGg2nDzpnmeAJ4HYNVCBsOPqGiGFhBUomuPeHeT3J7c6uy5SEwSjcp6zYgXQPGCF9H9voI+lEhDdNcn08fNlhXzKf/Q6YtXHkDl4PZ5uc1p1xieHIEFmkmZvaFxagiwz0pCw7dOORiBAHUW/A9n4SrIw+fEkvRiG4WiFgVUEVNicR5i1JGxhqgViJPApiBG17gqkCy1OInU7uKBKzk2vOvVkhHDxKl3wofyQrHAjjQpQbeMxgLyokgQY1N9FLR/dEZhtBemPV6xVSde8JBc2lIn2omKYUF/M4NxQ8XjR0SCuRw5T+m763ccDYfZQBngDq8JrSrKqIWf5fcGS9hVyk0D6y8dGWxwKhmpnP3pDFRaurTgUWRJiprWeGDNXhhy1B9QtPh3Ylt5KnfBzrL4HXH65i7On8fK5vdhXZbYXmPdQqw5M4c6GSebl+QgY2sE1DNuZtV7UNe70D9q"};
+const LKD={"s":"m7ohkOAF1WcXT+wYYNRA7w==","i":"UrNaDC5faZccL6Mc","c":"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"};
 const lkOpen=async()=>{const msg=document.getElementById("lkgmsg"),code=document.getElementById("lkpw").value.trim().toLowerCase();if(!code)return;
  msg.textContent="Wird geöffnet …";
  try{const u=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));const c=crypto.subtle;
